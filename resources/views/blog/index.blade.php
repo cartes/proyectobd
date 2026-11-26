@@ -11,11 +11,9 @@
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
     <!-- SEO Meta Tags -->
-    <title>Blog BigDad: Lifestyle, Consejos y Relaciones Exclusivas</title>
+    <title>Blog BigDad: Lifestyle, Consejos y Relaciones Exclusivas{{ $posts->currentPage() > 1 ? ' – Página ' . $posts->currentPage() : '' }}</title>
     <meta name="description"
         content="Descubre artículos, consejos y noticias sobre relaciones sugar, lifestyle premium y citas exclusivas en Latinoamérica." />
-    <meta name="keywords"
-        content="sugar dating blog, lifestyle premium, relaciones sugar, sugar daddy latinoamerica, sugar baby consejos" />
     <meta name="author" content="BigDad" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="{{ $posts->currentPage() > 1 ? $posts->url($posts->currentPage()) : route('blog.index') }}" />
@@ -65,17 +63,10 @@
     </script>
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style"
-        href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap">
-    <link rel="stylesheet" media="print" onload="this.media='all'"
-        href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap">
-    <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap">
-    </noscript>
+    @include('partials.fonts')
 
     @vite(['resources/css/app.css', 'resources/css/home.css', 'resources/js/app.js'])
+    @include('partials.analytics')
 </head>
 
 <body class="bg-slate-900 text-white antialiased overflow-x-hidden font-outfit" x-data="homePage()">

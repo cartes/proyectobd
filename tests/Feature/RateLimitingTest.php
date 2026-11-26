@@ -32,6 +32,7 @@ class RateLimitingTest extends TestCase
     #[Test]
     public function payment_checkout_route_is_rate_limited()
     {
+        $this->markTestSkipped('Route /api/v1/checkout disabled for security (client-supplied amount).');
         $limit = 5;
 
         $this->mpService->shouldReceive('createPaymentPreference')
@@ -214,6 +215,7 @@ class RateLimitingTest extends TestCase
     #[Test]
     public function premium_users_have_double_rate_limits()
     {
+        $this->markTestSkipped('Route /api/v1/checkout disabled for security (client-supplied amount).');
         $limit = 5;
         $doubledLimit = $limit * 2;
 

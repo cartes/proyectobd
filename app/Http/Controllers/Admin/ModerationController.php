@@ -341,10 +341,10 @@ class ModerationController extends Controller
             'premium_until' => $user->premium_until,
         ];
 
-        $user->update([
+        $user->forceFill([
             'is_premium' => $request->is_premium,
             'premium_until' => $request->is_premium ? ($request->premium_until ?? now()->addMonth()) : null,
-        ]);
+        ])->save();
 
         \App\Models\AdminAuditLog::create([
             'admin_id' => auth()->id(),

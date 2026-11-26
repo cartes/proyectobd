@@ -3,8 +3,6 @@
 @section('meta_title', 'Cómo Funciona | BigDad, Sugar Dating exclusivo en Latinoamérica')
 @section('meta_description',
     'Descubre cómo funciona BigDad: crea tu perfil, encuentra conexiones compatibles y vive una experiencia de Sugar Dating más clara, privada y segura en Latinoamérica.')
-@section('meta_keywords',
-    'como funciona bigdad, sugar dating latinoamerica, sugar daddy, sugar baby, relaciones exclusivas, plataforma sugar dating')
 @section('canonical_url', route('como-funciona'))
 
 @section('og_title', 'Cómo Funciona | BigDad')
@@ -430,7 +428,7 @@
         </div>
     </section>
 
-    <section class="bg-slate-900/40 py-24" aria-labelledby="faq-heading">
+    <section id="faq" class="bg-slate-900/40 py-24" aria-labelledby="faq-heading">
         <div class="mx-auto max-w-4xl px-6">
             <div class="mb-14 text-center">
                 <h2 id="faq-heading" class="text-4xl font-black text-white md:text-5xl">

@@ -425,28 +425,49 @@ class MercadoPagoService
             return false;
         }
 
+        if (! ctype_digit($ts)) {
+            Log::warning('Mercado Pago webhook invalid timestamp');
+
+            return false;
+        }
+
+        // Anti-replay solo informativo: MP puede reintentar notificaciones antiguas y
+        // el pago siempre se re-consulta en la API de MP, así que no se rechaza aquí.
+        // Acepta ts en segundos o milisegundos.
+        $tsSeconds = strlen($ts) > 11 ? (int) $ts / 1000 : (int) $ts;
+        if (abs(time() - $tsSeconds) > 300) {
+            Log::info('Mercado Pago webhook with old timestamp', ['age_s' => (int) (time() - $tsSeconds)]);
+        }
+
         // El ID del recurso está en el payload o en el query param (resourceId pasado)
         $id = $resourceId ?? $payload['data']['id'] ?? $payload['id'] ?? null;
 
-        if ($id) {
-            // Manifest string: id:[id];ts:[ts];
-            $manifest = "id:{$id};ts:{$ts};";
-            $sha256 = hash_hmac('sha256', $manifest, $webhookSecret);
-
-            if (! hash_equals($sha256, $v1)) {
-                Log::error('Mercado Pago webhook signature mismatch!', [
-                    'expected' => $sha256,
-                    'received' => $v1,
-                    'manifest' => $manifest,
-                ]);
-
-                return false;
-            }
-
-            return true;
+        if (! $id) {
+            return false;
         }
 
-        return false;
+        // Manifest según docs de MP: id:[data.id];request-id:[x-request-id];ts:[ts];
+        // Las partes ausentes se omiten; data.id alfanumérico va en minúsculas.
+        $id = (string) $id;
+        if (ctype_alnum($id)) {
+            $id = strtolower($id);
+        }
+
+        $manifest = "id:{$id};";
+        if ($xRequestId !== '') {
+            $manifest .= "request-id:{$xRequestId};";
+        }
+        $manifest .= "ts:{$ts};";
+
+        $sha256 = hash_hmac('sha256', $manifest, $webhookSecret);
+
+        if (! hash_equals($sha256, $v1)) {
+            Log::error('Mercado Pago webhook signature mismatch');
+
+            return false;
+        }
+
+        return true;
     }
 
     public function processWebhook(array $payload): bool
@@ -688,10 +709,10 @@ class MercadoPagoService
         if (in_array($status, ['authorized', 'active'])) {
             $user = $subscription->user;
 
-            $user->update([
+            $user->forceFill([
                 'is_premium' => true,
                 'premium_until' => now()->addMonth(),
-            ]);
+            ])->save();
 
             $subscription->update([
                 'ends_at' => now()->addMonth(),

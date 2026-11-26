@@ -23,7 +23,7 @@ class PaymentRefundTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create();
+        $this->user = User::factory()->create(['role' => 'admin']);
 
         $this->transaction = Transaction::factory()->create([
             'user_id' => $this->user->id,

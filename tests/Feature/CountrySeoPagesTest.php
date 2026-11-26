@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\City;
 use App\Models\Country;
+use App\Models\ProfileDetail;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -20,6 +23,7 @@ class CountrySeoPagesTest extends TestCase
         Country::create(['name' => 'Uruguay', 'iso_code' => 'UY', 'slug' => 'uruguay', 'is_active' => true]);
         Country::create(['name' => 'República Dominicana', 'iso_code' => 'DO', 'slug' => 'republica-dominicana', 'is_active' => false]);
         Country::create(['name' => 'Chile', 'iso_code' => 'CL', 'slug' => 'chile', 'is_active' => true]);
+        Country::create(['name' => 'Bolivia', 'iso_code' => 'BO', 'slug' => 'bolivia', 'is_active' => true]);
     }
 
     public function test_babies_page_renders_seo_content_without_profiles(): void
@@ -50,7 +54,7 @@ class CountrySeoPagesTest extends TestCase
 
     public function test_daddies_page_without_content_is_noindex(): void
     {
-        $this->get('/sugar-daddies/chile')
+        $this->get('/sugar-daddies/bolivia')
             ->assertOk()
             ->assertSee('noindex, follow', false);
     }
@@ -68,8 +72,8 @@ class CountrySeoPagesTest extends TestCase
             ->assertSee(route('archive.country', 'republica-dominicana'), false)
             ->assertSee(route('archive.country.daddies', 'republica-dominicana'), false)
             ->assertSee(route('archive.country.daddies', 'uruguay'), false)
-            ->assertSee(route('archive.country', 'chile'), false)
-            ->assertDontSee(route('archive.country.daddies', 'chile'), false);
+            ->assertSee(route('archive.country', 'bolivia'), false)
+            ->assertDontSee(route('archive.country.daddies', 'bolivia'), false);
     }
 
     public function test_home_has_brand_h1_and_country_links(): void
@@ -80,5 +84,34 @@ class CountrySeoPagesTest extends TestCase
             ->assertSee('"alternateName": ["Big-Dad", "Big Dad", "bigdad"]', false)
             ->assertSee(route('archive.country', 'republica-dominicana'), false)
             ->assertSee(route('archive.country.daddies', 'uruguay'), false);
+    }
+
+    public function test_sitemap_has_no_login_register_changefreq_and_only_cities_with_enough_profiles(): void
+    {
+        $country = Country::where('slug', 'chile')->first();
+        $big = City::create(['country_id' => $country->id, 'name' => 'Santiago', 'slug' => 'santiago', 'is_active' => true]);
+        $small = City::create(['country_id' => $country->id, 'name' => 'Arica', 'slug' => 'arica', 'is_active' => true]);
+
+        foreach ([[$big, 3], [$small, 2]] as [$city, $n]) {
+            User::factory()->count($n)->create([
+                'user_type' => 'sugar_baby',
+                'country_id' => $country->id,
+                'city_id' => $city->id,
+                'is_active' => true,
+            ])->each(fn ($u) => ProfileDetail::create(['user_id' => $u->id, 'is_private' => false]));
+        }
+
+        Cache::flush();
+        $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
+
+        $this->assertStringContainsString(route('archive.city', ['chile', 'santiago']), $xml);
+        $this->assertStringNotContainsString(route('archive.city', ['chile', 'arica']), $xml);
+        $this->assertStringNotContainsString(route('login'), $xml);
+        $this->assertStringNotContainsString(route('register'), $xml);
+        $this->assertStringNotContainsString('changefreq', $xml);
+        $this->assertStringNotContainsString('priority', $xml);
+
+        $this->get(route('archive.city', ['chile', 'arica']))->assertOk()->assertSee('noindex, follow', false);
+        $this->get(route('archive.city', ['chile', 'santiago']))->assertOk()->assertSee('index, follow', false);
     }
 }

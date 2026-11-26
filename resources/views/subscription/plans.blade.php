@@ -3,8 +3,6 @@
 @section('meta_title', 'Planes Premium | BigDad')
 @section('meta_description',
     'Conoce los planes premium de BigDad y descubre cómo potenciar tu perfil, visibilidad y conexiones exclusivas en Latinoamérica.')
-@section('meta_keywords',
-    'planes bigdad, premium sugar daddy, suscripción sugar dating, planes premium latam, membresía bigdad')
 @section('canonical_url', route(request()->routeIs('subscription.plans') ? 'subscription.plans' : 'plans.public'))
 
 @section('og_title', 'Planes Premium | BigDad')

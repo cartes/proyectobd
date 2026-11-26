@@ -2,7 +2,6 @@
 
 @section('meta_title', $post->meta_title ?: $post->title . ' - ' . config('app.name'))
 @section('meta_description', $post->seo_description)
-@section('meta_keywords', $post->seo_keywords)
 @section('canonical_url', route('blog.show', $post->slug))
 
 @section('og_type', 'article')
@@ -10,12 +9,12 @@
 @section('og_description', $post->seo_description)
 @section('og_url', route('blog.show', $post->slug))
 @section('og_image', $post->og_image ? asset('app-media/' . $post->og_image) : ($post->featured_image ?
-    asset('app-media/' . $post->featured_image) : asset('images/og-default.jpg')))
+    asset('app-media/' . $post->featured_image) : asset('images/og-image.jpg')))
 
 @section('twitter_title', $post->meta_title ?: $post->title)
 @section('twitter_description', $post->seo_description)
 @section('twitter_image', $post->og_image ? asset('app-media/' . $post->og_image) : ($post->featured_image ?
-    asset('app-media/' . $post->featured_image) : asset('images/og-default.jpg')))
+    asset('app-media/' . $post->featured_image) : asset('images/og-image.jpg')))
 
     @push('styles')
         <style>
@@ -24,13 +23,9 @@
                 background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #1e293b 100%);
             }
 
-            /* Hero Background */
+            /* Hero Background (la imagen destacada es un <img> para mejorar el LCP) */
             .hero-bg {
-                background-image: linear-gradient(135deg, rgba(236, 72, 153, 0.3) 0%, rgba(168, 85, 247, 0.3) 50%, rgba(251, 146, 60, 0.3) 100%),
-                    url('{{ $post->featured_image ? asset('app-media/' . $post->featured_image) : '' }}');
-                background-size: cover;
-                background-position: center;
-                background-attachment: fixed;
+                background-image: linear-gradient(135deg, rgba(236, 72, 153, 0.3) 0%, rgba(168, 85, 247, 0.3) 50%, rgba(251, 146, 60, 0.3) 100%);
             }
 
             /* Article Content Styling */
@@ -116,7 +111,13 @@
 
 @section('content')
     {{-- Hero Section --}}
-    <div class="hero-bg relative min-h-[70vh] flex items-end">
+    <div class="hero-bg relative min-h-[70vh] flex items-end overflow-hidden">
+        @if ($post->featured_image)
+            <img src="{{ asset('app-media/' . $post->featured_image) }}" alt="{{ $post->title }}"
+                fetchpriority="high" decoding="async" width="1600" height="900"
+                class="absolute inset-0 h-full w-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-br from-pink-500/30 via-purple-500/30 to-orange-400/30"></div>
+        @endif
         <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
 
         <div class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
@@ -131,14 +132,8 @@
                     Volver al Blog
                 </a>
 
-                <nav class="text-sm flex-1">
-                    <ol class="flex items-center gap-2 text-white/60">
-                        @if ($post->category)
-                            <li><a href="{{ route('blog.category', $post->category->slug) }}"
-                                    class="hover:text-white transition-colors">{{ $post->category->name }}</a></li>
-                        @endif
-                    </ol>
-                </nav>
+                <x-breadcrumbs class="flex-1"
+                    :items="array_values(array_filter([['Inicio', url('/')], ['Blog', route('blog.index')], $post->category ? [$post->category->name, route('blog.category', $post->category->slug)] : null, [$post->title, null]]))" />
             </div>
 
             {{-- Category Badge --}}
@@ -321,6 +316,16 @@
                     </div>
                 </div>
             @endif
+
+            {{-- Enlace interno al directorio de países --}}
+            <aside class="mt-12 rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
+                <h2 class="text-lg font-bold text-white mb-2">Conoce Sugar Babies en tu país</h2>
+                <p class="text-sm text-gray-400 mb-4">Explora perfiles verificados por país y ciudad en toda Latinoamérica.</p>
+                <a href="{{ route('archive.countries') }}"
+                    class="inline-block px-6 py-2 rounded-full border border-pink-500/40 bg-pink-500/10 text-pink-300 font-bold hover:bg-pink-500/20 transition-colors">
+                    Ver todos los países
+                </a>
+            </aside>
         </div>
     </article>
 

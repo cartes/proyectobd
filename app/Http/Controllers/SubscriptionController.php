@@ -378,6 +378,7 @@ class SubscriptionController extends Controller
             }
 
             $subscription = Subscription::with('plan')
+                ->where('user_id', $user->id)
                 ->find($id);
 
             if (! $subscription) {
@@ -385,13 +386,6 @@ class SubscriptionController extends Controller
                     'success' => false,
                     'message' => 'Suscripción no encontrada',
                 ], 404);
-            }
-
-            if ($subscription->user_id !== $user->id) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'No autorizado',
-                ], 403);
             }
 
             return response()->json([
@@ -425,7 +419,7 @@ class SubscriptionController extends Controller
                 ], 401);
             }
 
-            $subscription = Subscription::find($id);
+            $subscription = Subscription::where('user_id', $user->id)->find($id);
 
             if (! $subscription) {
                 return response()->json([

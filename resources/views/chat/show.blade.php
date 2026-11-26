@@ -206,7 +206,7 @@
                         : '';
 
                     const avatarHtml = !isMine
-                        ? `<img src="${this.otherUserAvatar}" alt="${this.otherUserName}" class="w-8 h-8 rounded-full object-cover flex-shrink-0">`
+                        ? `<img src="${this.escapeHtml(this.otherUserAvatar)}" alt="${this.escapeHtml(this.otherUserName)}" class="w-8 h-8 rounded-full object-cover flex-shrink-0">`
                         : '';
 
                     const wrapper = document.createElement('div');
@@ -246,9 +246,12 @@
                 },
 
                 escapeHtml(text) {
-                    const div = document.createElement('div');
-                    div.appendChild(document.createTextNode(text));
-                    return div.innerHTML;
+                    return String(text ?? '')
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;')
+                        .replace(/"/g, '&quot;')
+                        .replace(/'/g, '&#039;');
                 },
             };
         }

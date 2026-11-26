@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
 
 <head>
     <meta charset="utf-8">
@@ -8,7 +8,6 @@
 
     <title>@yield('meta_title', config('app.name', 'BigDad'))</title>
     <meta name="description" content="@yield('meta_description', 'BigDad - La plataforma líder de Sugar Dating en Latinoamérica')">
-    <meta name="keywords" content="@yield('meta_keywords', 'sugar dating, bigdad, citas exclusivas')">
     <meta name="author" content="BigDad">
     <meta name="robots" content="@yield('meta_robots', 'index, follow')">
     <link rel="canonical" href="@yield('canonical', url()->current())">
@@ -36,24 +35,11 @@
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link rel="preload" as="style" href="https://fonts.bunny.net/css?family=figtree:300,400,500,600,700,800,900|montserrat:300,400,500,600,700,800&display=swap">
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.bunny.net/css?family=figtree:300,400,500,600,700,800,900|montserrat:300,400,500,600,700,800&display=swap">
-    <noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=figtree:300,400,500,600,700,800,900|montserrat:300,400,500,600,700,800&display=swap"></noscript>
+    @include('partials.fonts')
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G035SGF3GT"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-
-        function gtag() {
-            dataLayer.push(arguments);
-        }
-        gtag('js', new Date());
-        gtag('config', 'G-G035SGF3GT');
-    </script>
+    @include('partials.analytics')
 </head>
 
 

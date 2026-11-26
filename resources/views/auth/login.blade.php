@@ -1,7 +1,7 @@
 @section('meta_title', 'Iniciar Sesión | BigDad Sugar Dating')
 @section('meta_description', 'Accede a tu cuenta BigDad y conecta con Sugar Babies y Sugar Daddies verificados en toda
     Latinoamérica. Plataforma segura y discreta.')
-@section('meta_keywords', 'login sugar dating, ingresar bigdad, acceso plataforma sugar, iniciar sesión')
+@section('meta_robots', 'noindex, follow')
 
 <x-guest-layout>
     <x-auth-session-status class="mb-4" :status="session('status')" />

@@ -1,6 +1,6 @@
 @extends('layouts.blog')
 
-@section('meta_title', $category->meta_title ?: $category->name . ' - Blog - ' . config('app.name'))
+@section('meta_title', ($category->meta_title ?: $category->name . ' - Blog - ' . config('app.name')) . ($posts->currentPage() > 1 ? ' – Página ' . $posts->currentPage() : ''))
 @section('meta_description', $category->meta_description ?: $category->description)
 
 @section('canonical_url', $posts->currentPage() > 1 ? $posts->url($posts->currentPage()) : route('blog.category', $category->slug))
@@ -18,13 +18,7 @@
     <div class="bg-gradient-to-br from-amber-50 via-orange-50 to-pink-50 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {{-- Breadcrumbs --}}
-            <nav class="mb-8 text-sm">
-                <ol class="flex items-center gap-2 text-gray-500">
-                    <li><a href="{{ route('blog.index') }}" class="hover:text-amber-600">Blog</a></li>
-                    <li>/</li>
-                    <li class="text-gray-900">{{ $category->name }}</li>
-                </ol>
-            </nav>
+            <x-breadcrumbs tone="light" class="mb-8" :items="[['Inicio', url('/')], ['Blog', route('blog.index')], [$category->name, null]]" />
 
             {{-- Category Header --}}
             <div class="text-center mb-12">

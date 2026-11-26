@@ -13,6 +13,14 @@ class DiscoveryController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate([
+            'city' => ['nullable', 'string', 'max:100'],
+            'interests' => ['nullable', 'array', 'max:30'],
+            'interests.*' => ['string', 'max:50'],
+            'age_min' => ['nullable', 'integer', 'min:0', 'max:120'],
+            'age_max' => ['nullable', 'integer', 'min:0', 'max:120'],
+        ]);
+
         $user = Auth::user();
 
         // Determinar qué tipo de usuarios mostrar según el tipo actual

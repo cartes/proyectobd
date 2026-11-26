@@ -45,7 +45,7 @@ class StorageController extends Controller
         $fullPath = $this->resolvePath($path);
 
         if (! $fullPath) {
-            Log::warning('StorageController: file not found', ['path' => $path]);
+            Log::debug('StorageController: file not found', ['path' => $path]);
 
             abort(404);
         }
@@ -58,19 +58,44 @@ class StorageController extends Controller
         return $response;
     }
 
+    /**
+     * Image extensions allowed to be served from the public disk.
+     */
+    protected const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'];
+
+    /**
+     * Resolve a path strictly inside the public disk root(s). Never outside.
+     */
     protected function resolvePath(string $path): ?string
     {
-        $searchPaths = [
-            Storage::disk('public')->path($path),
-            storage_path('app/public/'.$path),
-            storage_path($path),
-            '/storage/app/public/'.$path,
-            '/storage/'.$path,
+        if (str_contains($path, "\0") || str_contains($path, '..')) {
+            return null;
+        }
+
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        if (! in_array($extension, self::ALLOWED_EXTENSIONS, true)) {
+            return null;
+        }
+
+        $roots = [
+            Storage::disk('public')->path(''),
+            // Legacy root used when the volume is mounted at /storage.
+            '/storage/app/public',
         ];
 
-        foreach ($searchPaths as $fullPath) {
-            if (is_file($fullPath) && is_readable($fullPath)) {
-                return $fullPath;
+        foreach ($roots as $candidate) {
+            $root = realpath($candidate);
+            if ($root === false) {
+                continue;
+            }
+
+            $real = realpath($root.'/'.ltrim($path, '/'));
+
+            if ($real !== false
+                && str_starts_with($real, $root.DIRECTORY_SEPARATOR)
+                && is_file($real)
+                && is_readable($real)) {
+                return $real;
             }
         }
 

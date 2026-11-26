@@ -3,8 +3,6 @@
 @section('meta_title', 'Quiénes Somos | BigDad, comunidad de Sugar Dating en Latinoamérica')
 @section('meta_description',
     'Conoce quiénes somos en BigDad: una plataforma de Sugar Dating pensada para conexiones claras, privadas y exclusivas en Latinoamérica.')
-@section('meta_keywords',
-    'quienes somos bigdad, sugar dating latinoamerica, plataforma sugar daddy, comunidad sugar baby, citas exclusivas latam, relaciones mutuamente beneficiosas')
 @section('canonical_url', route('about.index'))
 
 @section('og_title', 'Quiénes Somos | BigDad')

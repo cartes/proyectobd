@@ -13,9 +13,7 @@
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
     <!-- Fonts -->
-    <link
-        href="https://fonts.bunny.net/css?family=figtree:300,400,500,600,700,800,900|montserrat:300,400,500,600,700,800&display=swap"
-        rel="stylesheet" />
+    @include('partials.fonts')
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])

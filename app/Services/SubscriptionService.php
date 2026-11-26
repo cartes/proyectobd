@@ -60,7 +60,7 @@ class SubscriptionService
                 ]);
 
                 // Actualizar flag is_premium en User
-                $user->update(['is_premium' => true]);
+                $user->forceFill(['is_premium' => true])->save();
 
                 \Log::info('Subscription activated', [
                     'user_id' => $user->id,
@@ -231,7 +231,7 @@ class SubscriptionService
             ]);
 
             // Actualizar flag is_premium
-            $user->update(['is_premium' => false]);
+            $user->forceFill(['is_premium' => false])->save();
 
             \Log::info('Subscription cancelled', [
                 'user_id' => $user->id,
@@ -267,7 +267,7 @@ class SubscriptionService
         $count = 0;
         foreach ($expired as $subscription) {
             $subscription->update(['status' => 'expired']);
-            $subscription->user->update(['is_premium' => false]);
+            $subscription->user->forceFill(['is_premium' => false])->save();
             $count++;
         }
 

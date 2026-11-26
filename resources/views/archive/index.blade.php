@@ -10,22 +10,15 @@
     $canonicalUrl = $baseUrl . ($currentPage > 1 ? '?page=' . $currentPage : '');
     $hasProfiles = $users && $users->total() > 0;
 
-    $pageTitle = $seo['meta_title'];
+    $pageTitle = $seo['meta_title'] . ($currentPage > 1 ? ' – Página ' . $currentPage : '');
     $metaDescription = $seo['meta_description'];
-    $ogImage = $hasProfiles && $users->first()->primaryPhoto ? $users->first()->primaryPhoto->url : asset('favicon.png');
+    $ogImage = $hasProfiles && $users->first()->primaryPhoto ? $users->first()->primaryPhoto->url : asset('images/og-image.jpg');
     // /sugar-daddies sin contenido propio sería una página casi vacía: no se indexa (ni entra al sitemap).
     $metaRobots = $isDaddy && !$seo['has_content'] ? 'noindex, follow' : 'index, follow';
 
     $roleLabel = $isDaddy ? 'Sugar Daddy' : 'Sugar Babies';
 
     $graph = [
-        [
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'BigDad', 'item' => url('/')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => "{$roleLabel} en {$country->name}", 'item' => $baseUrl],
-            ],
-        ],
         [
             '@type' => 'CollectionPage',
             'name' => $pageTitle,
@@ -36,13 +29,12 @@
     ];
 
     if ($hasProfiles) {
-        $graph[1]['mainEntity'] = [
+        $graph[0]['mainEntity'] = [
             '@type' => 'ItemList',
             'name' => "Sugar Babies en {$country->name}",
             'itemListElement' => $users->values()->map(fn ($profile, $index) => [
                 '@type' => 'ListItem',
                 'position' => (($users->currentPage() - 1) * $users->perPage()) + $index + 1,
-                'url' => url('/profile/' . $profile->id),
                 'name' => "{$profile->name}, {$profile->age} años – " . ($profile->city ?? $country->name),
             ])->all(),
         ];
@@ -71,7 +63,6 @@
 @push('hreflang')
     @if ($country->iso_code)
         <link rel="alternate" hreflang="es-{{ strtoupper($country->iso_code) }}" href="{{ $canonicalUrl }}">
-        <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl }}">
     @endif
 @endpush
 @section('og_title', $pageTitle)
@@ -101,7 +92,8 @@
                         <div
                             class="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-white/30 shadow-2xl ring-8 ring-white/10 animate-float">
                             <img src="https://flagcdn.com/w160/{{ strtolower($country->iso_code) }}.png"
-                                alt="Bandera de {{ $country->name }}" class="w-full h-full object-cover">
+                                alt="Bandera de {{ $country->name }}" width="160" height="107"
+                                decoding="async" class="w-full h-full object-cover">
                         </div>
                         <div class="absolute -bottom-2 -right-2 bg-white rounded-full p-2 shadow-lg border border-pink-100">
                             <span class="text-2xl">✨</span>
@@ -109,6 +101,7 @@
                     </div>
 
                     <div class="text-center md:text-left">
+                        <x-breadcrumbs class="mb-3 flex justify-center md:justify-start" :items="[['BigDad', url('/')], ['Sugar Babies', route('archive.countries')], [$roleLabel . ' en ' . $country->name, null]]" />
                         <h1
                             class="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter drop-shadow-2xl leading-tight">
                             {{ $roleLabel }} en <br>

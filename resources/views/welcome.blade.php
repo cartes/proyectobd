@@ -14,14 +14,11 @@
     <title>BigDad: #1 Sugar Dating en Latinoamérica | Citas Exclusivas y Lujos</title>
     <meta name="description"
         content="Únete a BigDad, la comunidad de élite para Sugar Daddies y Sugar Babies en Latinoamérica." />
-    <meta name="keywords"
-        content="sugar daddy latinoamerica, sugar baby, citas exclusivas, dating de lujo, relaciones mutuamente beneficiosas, buscar pareja con dinero, sugar dating internacional" />
     <meta name="author" content="BigDad Elite Dating" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="{{ url('/') }}" />
-    @foreach (['es', 'es-CL', 'es-MX', 'es-AR', 'es-CO', 'es-PE', 'es-UY', 'es-EC', 'x-default'] as $hreflang)
-        <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ url('/') }}" />
-    @endforeach
+    <link rel="alternate" hreflang="es" href="{{ url('/') }}" />
+    <link rel="alternate" hreflang="x-default" href="{{ url('/') }}" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
@@ -43,15 +40,7 @@
     <meta property="twitter:image" content="{{ asset('images/og-image.jpg') }}" />
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style"
-        href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap">
-    <link rel="stylesheet" media="print" onload="this.media='all'"
-        href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap">
-    <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap">
-    </noscript>
+    @include('partials.fonts')
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -78,7 +67,7 @@
             "keywords": "sugar daddy, sugar baby, citas exclusivas, dating de lujo, sugar dating latinoamerica",
             "logo": {
                 "@@type": "ImageObject",
-                "url": "{{ asset('favicon.png') }}",
+                "url": "{{ asset('isotipo@2x.png') }}",
                 "caption": "BigDad Logo"
             },
             {{-- TODO: agregar URLs oficiales de redes sociales (Instagram, X/Twitter, TikTok, Facebook) --}}
@@ -114,25 +103,7 @@
     </script>
 
     @vite(['resources/css/app.css', 'resources/css/home.css', 'resources/js/app.js'])
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G035SGF3GT"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-
-        function gtag() {
-            dataLayer.push(arguments);
-        }
-        // Excluye las visitas del propietario: abrir /?no_track=1 una vez por navegador.
-        try {
-            const q = new URLSearchParams(location.search).get('no_track');
-            if (q === '1') localStorage.setItem('no_track', '1');
-            if (q === '0') localStorage.removeItem('no_track');
-        } catch (e) {}
-        if (!(function() { try { return localStorage.getItem('no_track') === '1'; } catch (e) { return false; } })()) {
-            gtag('js', new Date());
-            gtag('config', 'G-G035SGF3GT');
-        }
-    </script>
+    @include('partials.analytics')
 </head>
 
 
@@ -650,6 +621,11 @@
                     </li>
                 @endforeach
             </ul>
+            <p class="mt-8">
+                <a href="{{ route('archive.countries') }}" class="text-pink-300 font-bold underline underline-offset-4 hover:text-pink-200">
+                    Ver todos los países y ciudades →
+                </a>
+            </p>
         </div>
     </section>
 

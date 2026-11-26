@@ -38,7 +38,8 @@ class PaymentWebhookTest extends TestCase
      */
     protected function generateValidSignature(string $body, string $timestamp, string $resourceId): string
     {
-        $manifest = "id:{$resourceId};ts:{$timestamp};";
+        // Los tests usan el mismo valor para x-request-id y ts
+        $manifest = "id:{$resourceId};request-id:{$timestamp};ts:{$timestamp};";
         $v1 = hash_hmac('sha256', $manifest, $this->webhookSecret);
 
         return "ts={$timestamp},v1={$v1}";
@@ -49,7 +50,7 @@ class PaymentWebhookTest extends TestCase
      */
     public function test_webhook_with_valid_signature_processes_payment()
     {
-        $timestamp = (string) now()->timestamp;
+        $timestamp = (string) now()->getTimestampMs();
         $paymentId = $this->transaction->mp_payment_id;
 
         $payload = [
@@ -99,7 +100,7 @@ class PaymentWebhookTest extends TestCase
             'data' => ['id' => $paymentId, 'status' => 'approved'],
         ];
 
-        $timestamp = (string) now()->timestamp;
+        $timestamp = (string) now()->getTimestampMs();
         $signature = $this->generateValidSignature(json_encode($payload), $timestamp, $paymentId);
 
         $response = $this->post('/webhook/mercadopago', $payload, [
@@ -127,7 +128,7 @@ class PaymentWebhookTest extends TestCase
             'data' => ['id' => $preapprovalId],
         ];
 
-        $timestamp = (string) now()->timestamp;
+        $timestamp = (string) now()->getTimestampMs();
         $signature = $this->generateValidSignature(json_encode($payload), $timestamp, $preapprovalId);
 
         // Create initial subscription
@@ -178,7 +179,7 @@ class PaymentWebhookTest extends TestCase
             ],
         ];
 
-        $timestamp = (string) now()->timestamp;
+        $timestamp = (string) now()->getTimestampMs();
         $signature = $this->generateValidSignature(json_encode($payload), $timestamp, $paymentId);
 
         Http::fake([
@@ -220,7 +221,7 @@ class PaymentWebhookTest extends TestCase
             ],
         ];
 
-        $timestamp = (string) now()->timestamp;
+        $timestamp = (string) now()->getTimestampMs();
         $signature = $this->generateValidSignature(json_encode($payload), $timestamp, $paymentId);
 
         Http::fake([
@@ -282,7 +283,7 @@ class PaymentWebhookTest extends TestCase
             'data' => ['id' => $paymentId, 'status' => 'approved'],
         ];
 
-        $timestamp = (string) now()->timestamp;
+        $timestamp = (string) now()->getTimestampMs();
         $signature = $this->generateValidSignature(json_encode($payload), $timestamp, $paymentId);
 
         Http::fake([
@@ -299,5 +300,16 @@ class PaymentWebhookTest extends TestCase
         ]);
 
         $response->assertStatus(200);
+    }
+
+    public function test_webhook_with_invalid_timestamp_is_rejected(): void
+    {
+        $payload = ['type' => 'payment', 'data' => ['id' => '123']];
+        $signature = $this->generateValidSignature(json_encode($payload), 'abc', '123');
+
+        $this->post('/webhook/mercadopago', $payload, [
+            'X-Signature' => $signature,
+            'X-Request-ID' => 'req-1',
+        ])->assertUnauthorized();
     }
 }

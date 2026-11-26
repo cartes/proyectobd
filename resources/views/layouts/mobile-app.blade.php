@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
 
 <head>
     <meta charset="utf-8">
@@ -29,8 +29,8 @@
         <meta property="og:title" content="@yield('og_title')">
         <meta property="og:description" content="@yield('og_description', '')">
         <meta property="og:url" content="@yield('og_url', request()->url())">
-        <meta property="og:image" content="@yield('og_image', asset('favicon.png'))">
-        <meta property="og:locale" content="es_ES">
+        <meta property="og:image" content="@yield('og_image', asset('images/og-image.jpg'))">
+        <meta property="og:locale" content="@yield('og_locale', 'es_CL')">
     @endif
 
     {{-- Twitter Card --}}
@@ -38,8 +38,12 @@
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="@yield('og_title')">
         <meta name="twitter:description" content="@yield('og_description', '')">
-        <meta name="twitter:image" content="@yield('og_image', asset('favicon.png'))">
+        <meta name="twitter:image" content="@yield('og_image', asset('images/og-image.jpg'))">
     @endif
+
+    @guest
+        @include('partials.analytics')
+    @endguest
 
     {{-- JSON-LD Schema Markup --}}
     @stack('schema_markup')
@@ -49,11 +53,7 @@
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
     {{-- Fonts --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&display=swap">
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&display=swap">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&display=swap"></noscript>
+    @include('partials.fonts')
 
     {{-- Vite --}}
     @auth

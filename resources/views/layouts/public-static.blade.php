@@ -9,8 +9,6 @@
     <title>@yield('meta_title', 'BigDad | Sugar Dating en Latinoamérica')</title>
     <meta name="description"
         content="@yield('meta_description', 'BigDad, la plataforma líder de Sugar Dating en Latinoamérica.')">
-    <meta name="keywords"
-        content="@yield('meta_keywords', 'bigdad, sugar dating, sugar daddy, sugar baby, citas exclusivas')">
     <meta name="author" content="@yield('meta_author', 'BigDad')">
     <meta name="robots" content="@yield('meta_robots', 'index, follow')">
     <link rel="canonical" href="@yield('canonical_url', url()->current())">
@@ -37,23 +35,11 @@
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
-    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.bunny.net/css?family=figtree:300,400,500,600,700,800,900|montserrat:300,400,500,600,700,800&display=swap">
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.bunny.net/css?family=figtree:300,400,500,600,700,800,900|montserrat:300,400,500,600,700,800&display=swap">
-    <noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=figtree:300,400,500,600,700,800,900|montserrat:300,400,500,600,700,800&display=swap"></noscript>
+    @include('partials.fonts')
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G035SGF3GT"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-
-        function gtag() {
-            dataLayer.push(arguments);
-        }
-        gtag('js', new Date());
-        gtag('config', 'G-G035SGF3GT');
-    </script>
+    @include('partials.analytics')
 </head>
 
 <body class="bg-slate-950 font-sans antialiased">

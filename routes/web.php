@@ -42,7 +42,8 @@ Route::withoutMiddleware([
     \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
 ])->group(function () {
     Route::get('/app-media/profiles/{hash}/{file}', [StorageController::class, 'showProfilePhoto']);
-    Route::get('/app-media/{path}', [StorageController::class, 'showPublicFile'])->where('path', '.*');
+    Route::get('/app-media/{path}', [StorageController::class, 'showPublicFile'])
+        ->where('path', '(blog|profiles)/.*\.(jpe?g|png|webp|gif|avif)');
 });
 
 // SEO Sitemap dinámico (cache 1h). Regenerar al instante con: php artisan sitemap:generate
@@ -297,6 +298,9 @@ Route::get('/sugar-daddies/{iso}', function (string $iso) {
     return redirect()->route('archive.country.daddies', $country->slug, 301);
 })->where('iso', '[A-Za-z]{2}');
 
+// Hub público: índice de países y ciudades (/sugar-babies)
+Route::get('/sugar-babies', [\App\Http\Controllers\CountriesHubController::class, 'index'])->name('archive.countries');
+
 // Archives Públicos por País (slug amigable, ej: /sugar-babies/venezuela)
 Route::get('/sugar-babies/{country:slug}', [\App\Http\Controllers\CountryArchiveController::class, 'index'])
     ->defaults('type', 'sugar_baby')
@@ -317,20 +321,5 @@ Route::get('/politica-de-privacidad', [App\Http\Controllers\LegalController::cla
 Route::get('/reglas-de-la-comunidad', [App\Http\Controllers\LegalController::class, 'rules'])->name('legal.rules');
 Route::get('/seguridad', [App\Http\Controllers\LegalController::class, 'safety'])->name('legal.safety');
 Route::get('/planes', [App\Http\Controllers\SubscriptionController::class, 'index'])->name('plans.public');
-
-// Ruta temporal de prueba
-Route::get('/test-payment', function () {
-    $service = app(App\Services\MercadoPagoService::class);
-    $user = Auth::user(); // Asegúrate de estar logueado
-
-    // Simula la compra de un 'boost'
-    $result = $service->createPaymentPreference($user, 'boost', 5000.00);
-
-    if ($result['success']) {
-        return redirect($result['sandbox_init_point']); // USA EL LINK DE SANDBOX
-    }
-
-    return $result['error'];
-});
 
 require __DIR__.'/auth.php';

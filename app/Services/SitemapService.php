@@ -2,8 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\BlogCategory;
 use App\Models\BlogPost;
+use App\Models\City;
 use App\Models\Country;
+use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 
@@ -39,50 +43,66 @@ class SitemapService
         return $this->buildXml($this->collectUrls());
     }
 
+    /** Mínimo de perfiles públicos para que una página de ciudad sea indexable (y entre al sitemap). */
+    public const MIN_CITY_PROFILES = 3;
+
     public function collectUrls(): array
     {
-        $today = now()->toDateString();
         $urls = [];
 
-        $static = [
-            ['loc' => url('/'), 'changefreq' => 'daily', 'priority' => '1.0'],
-            ['loc' => route('register'), 'changefreq' => 'monthly', 'priority' => '0.8'],
-            ['loc' => route('login'), 'changefreq' => 'monthly', 'priority' => '0.6'],
-            ['loc' => route('plans.public'), 'changefreq' => 'weekly', 'priority' => '0.8'],
-            ['loc' => route('como-funciona'), 'changefreq' => 'monthly', 'priority' => '0.8'],
-            ['loc' => route('about.index'), 'changefreq' => 'monthly', 'priority' => '0.8'],
-            ['loc' => route('blog.index'), 'changefreq' => 'daily', 'priority' => '0.9'],
-        ];
-        foreach ($static as $url) {
-            $urls[] = $url + ['lastmod' => $today];
-        }
+        // Estáticas (sin lastmod: no hay una fecha real de modificación)
+        $urls[] = ['loc' => url('/')];
+        $urls[] = ['loc' => route('plans.public')];
+        $urls[] = ['loc' => route('como-funciona')];
+        $urls[] = ['loc' => route('about.index')];
+        $urls[] = ['loc' => route('archive.countries')];
+
+        // Índice del blog: fecha del último post publicado
+        $latestPost = BlogPost::published()->max('updated_at');
+        $urls[] = ['loc' => route('blog.index'), 'lastmod' => $this->date($latestPost)];
 
         // Blog posts
-        foreach (BlogPost::published()->orderBy('updated_at', 'desc')->get() as $post) {
+        foreach (BlogPost::published()->orderBy('updated_at', 'desc')->get(['slug', 'updated_at']) as $post) {
             $urls[] = [
                 'loc' => route('blog.show', $post->slug),
-                'lastmod' => $post->updated_at->toDateString(),
-                'changefreq' => 'weekly',
-                'priority' => '0.8',
+                'lastmod' => $this->date($post->updated_at),
             ];
         }
 
-        // Blog categories con posts publicados
-        $categories = BlogPost::published()
+        // Blog categories con posts publicados (lastmod = último post publicado de la categoría)
+        $categoryDates = BlogPost::published()
             ->whereNotNull('category_id')
-            ->with('category')
-            ->get()
-            ->pluck('category')
-            ->filter()
-            ->unique('id');
-        foreach ($categories as $category) {
-            $urls[] = [
-                'loc' => route('blog.category', $category->slug),
-                'lastmod' => $today,
-                'changefreq' => 'weekly',
-                'priority' => '0.7',
-            ];
+            ->selectRaw('category_id, MAX(updated_at) as last_update')
+            ->groupBy('category_id')
+            ->pluck('last_update', 'category_id');
+        if ($categoryDates->isNotEmpty()) {
+            foreach (BlogCategory::whereIn('id', $categoryDates->keys())->get(['id', 'slug']) as $category) {
+                $urls[] = [
+                    'loc' => route('blog.category', $category->slug),
+                    'lastmod' => $this->date($categoryDates[$category->id]),
+                ];
+            }
         }
+
+        // Perfiles públicos (mismos criterios que las páginas de archivo) agrupados por país y ciudad
+        $publicBabies = fn () => User::query()
+            ->where('user_type', 'sugar_baby')
+            ->where('is_active', true)
+            ->whereHas('profileDetail', fn ($q) => $q->where('is_private', false));
+
+        $countryDates = $publicBabies()
+            ->whereNotNull('country_id')
+            ->selectRaw('country_id, MAX(updated_at) as last_update')
+            ->groupBy('country_id')
+            ->pluck('last_update', 'country_id');
+
+        $cityStats = $publicBabies()
+            ->whereNotNull('city_id')
+            ->selectRaw('city_id, COUNT(*) as total, MAX(updated_at) as last_update')
+            ->groupBy('city_id')
+            ->havingRaw('COUNT(*) >= ?', [self::MIN_CITY_PROFILES])
+            ->get()
+            ->keyBy('city_id');
 
         // Páginas por país: /sugar-babies para países activos o con contenido SEO;
         // /sugar-daddies solo para países con contenido propio (las demás son noindex).
@@ -95,36 +115,43 @@ class SitemapService
             ->get();
 
         foreach ($countries as $country) {
-            $hasContent = in_array($country->slug, $babySlugs, true);
-            if ($country->is_active || $hasContent) {
-                $urls[] = [
-                    'loc' => route('archive.country', $country->slug),
-                    'lastmod' => $today,
-                    'changefreq' => 'weekly',
-                    'priority' => $hasContent ? '0.8' : '0.7',
-                ];
+            $lastmod = $this->date($countryDates[$country->id] ?? null);
+            if ($country->is_active || in_array($country->slug, $babySlugs, true)) {
+                $urls[] = ['loc' => route('archive.country', $country->slug), 'lastmod' => $lastmod];
             }
             if (in_array($country->slug, $daddySlugs, true)) {
+                $urls[] = ['loc' => route('archive.country.daddies', $country->slug), 'lastmod' => $lastmod];
+            }
+        }
+
+        // Ciudades activas con suficientes perfiles públicos
+        if ($cityStats->isNotEmpty()) {
+            $cities = City::active()
+                ->whereIn('id', $cityStats->keys())
+                ->whereHas('country', fn ($q) => $q->where('is_active', true))
+                ->with('country:id,slug')
+                ->orderBy('country_id')
+                ->orderBy('name')
+                ->get();
+            foreach ($cities as $city) {
                 $urls[] = [
-                    'loc' => route('archive.country.daddies', $country->slug),
-                    'lastmod' => $today,
-                    'changefreq' => 'weekly',
-                    'priority' => '0.8',
+                    'loc' => route('archive.city', [$city->country->slug, $city->slug]),
+                    'lastmod' => $this->date($cityStats[$city->id]->last_update),
                 ];
             }
         }
 
         // Legales
         foreach (['legal.terms', 'legal.privacy', 'legal.rules', 'legal.safety'] as $routeName) {
-            $urls[] = [
-                'loc' => route($routeName),
-                'lastmod' => $today,
-                'changefreq' => 'monthly',
-                'priority' => '0.5',
-            ];
+            $urls[] = ['loc' => route($routeName)];
         }
 
         return $urls;
+    }
+
+    protected function date(mixed $value): ?string
+    {
+        return $value ? Carbon::parse($value)->toDateString() : null;
     }
 
     protected function buildXml(array $urls): string
@@ -135,9 +162,9 @@ class SitemapService
         foreach ($urls as $url) {
             $xml .= '  <url>'.PHP_EOL;
             $xml .= '    <loc>'.htmlspecialchars($url['loc'], ENT_XML1).'</loc>'.PHP_EOL;
-            $xml .= '    <lastmod>'.$url['lastmod'].'</lastmod>'.PHP_EOL;
-            $xml .= '    <changefreq>'.$url['changefreq'].'</changefreq>'.PHP_EOL;
-            $xml .= '    <priority>'.$url['priority'].'</priority>'.PHP_EOL;
+            if (! empty($url['lastmod'])) {
+                $xml .= '    <lastmod>'.$url['lastmod'].'</lastmod>'.PHP_EOL;
+            }
             $xml .= '  </url>'.PHP_EOL;
         }
 

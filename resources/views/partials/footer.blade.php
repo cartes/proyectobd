@@ -9,7 +9,7 @@
                 La plataforma líder de Sugar Dating en Latinoamérica. Conectando ambición con éxito desde 2024.
             </p>
             <div class="flex gap-4">
-                <a href="https://www.instagram.com/big_dad.app/" target="_blank" rel="noopener"
+                <a href="https://www.instagram.com/big_dad.app/" target="_blank" rel="nofollow noopener"
                     class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-pink-500 hover:text-white transition-all"
                     aria-label="Instagram">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -40,7 +40,7 @@
                         {{ $footerArchiveCountryLink['label'] ?? 'Sugar Babies en Latinoamérica' }}
                     </a>
                 </li>
-                <li><a href="#" class="hover:text-pink-500 transition-colors">Elite Dating Internacional</a></li>
+                <li><a href="{{ route('archive.countries') }}" class="hover:text-pink-500 transition-colors">Todos los países</a></li>
                 <li><a href="{{ route('about.index') }}" class="hover:text-pink-500 transition-colors">Quiénes Somos</a></li>
                 <li><a href="{{ route('blog.index') }}" class="hover:text-pink-500 transition-colors">Blog de Estilo de Vida</a></li>
             </ul>
@@ -59,14 +59,14 @@
         <div>
             <h4 class="text-white font-bold mb-6 uppercase tracking-wider">Ayuda</h4>
             <ul class="space-y-3">
-                <li><a href="#" class="hover:text-pink-500 transition-colors">Soporte 24/7</a></li>
-                <li><a href="#" class="hover:text-pink-500 transition-colors">Preguntas Frecuentes</a></li>
+                <li><a href="mailto:hola@big-dad.com" class="hover:text-pink-500 transition-colors">Soporte</a></li>
+                <li><a href="{{ route('como-funciona') }}#faq" class="hover:text-pink-500 transition-colors">Preguntas Frecuentes</a></li>
             </ul>
 
             <h4 class="text-white font-bold mt-8 mb-6 uppercase tracking-wider">Sitios Amigos</h4>
             <ul class="space-y-3">
                 <li>
-                    <a href="https://tecnopatitas.com" target="_blank" rel="noopener"
+                    <a href="https://tecnopatitas.com" target="_blank" rel="nofollow noopener"
                         class="hover:text-pink-500 transition-colors flex items-center gap-2">
                         tecnopatitas.com
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -76,7 +76,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="https://bandoleras.cl" target="_blank" rel="noopener"
+                    <a href="https://bandoleras.cl" target="_blank" rel="nofollow noopener"
                         class="hover:text-pink-500 transition-colors flex items-center gap-2">
                         bandoleras.cl
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">

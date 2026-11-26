@@ -4,7 +4,10 @@ Disallow: /dashboard
 Disallow: /admin
 Disallow: /chat
 Disallow: /matches
-Disallow: /profile/edit
+Disallow: /profile/
+Disallow: /favoritos
+Disallow: /purchase
+Disallow: /app-media/profiles/
 Disallow: /discover
 Disallow: /subscription
 

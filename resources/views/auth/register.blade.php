@@ -1,8 +1,7 @@
 @section('meta_title', 'Registro Gratis | BigDad - Sugar Dating Elite en Latinoamérica')
 @section('meta_description', 'Crea tu cuenta gratis en BigDad y descubre miles de Sugar Babies y Sugar Daddies
     verificados. Únete a la comunidad premium de citas exclusivas.')
-@section('meta_keywords', 'registro sugar dating, crear cuenta sugar baby, registrarse sugar daddy gratis, bigdad
-    registro')
+@section('meta_robots', 'noindex, follow')
 
     <x-guest-layout>
         <div class="text-center mb-8">

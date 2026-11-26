@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
 
 <head>
     <meta charset="utf-8">
@@ -10,7 +10,6 @@
     {{-- SEO Meta Tags --}}
     <title>@yield('meta_title', config('app.name', 'BigDad') . ' - Blog')</title>
     <meta name="description" content="@yield('meta_description', 'Descubre artículos, consejos y noticias en nuestro blog.')">
-    <meta name="keywords" content="@yield('meta_keywords', 'blog, artículos, noticias')">
     <meta name="author" content="@yield('author', config('app.name'))">
     <link rel="canonical" href="@yield('canonical_url', url()->current())">
     @yield('seo_links')
@@ -20,14 +19,14 @@
     <meta property="og:title" content="@yield('og_title', config('app.name') . ' - Blog')">
     <meta property="og:description" content="@yield('og_description', 'Descubre artículos, consejos y noticias en nuestro blog.')">
     <meta property="og:url" content="@yield('og_url', url()->current())">
-    <meta property="og:image" content="@yield('og_image', asset('images/og-default.jpg'))">
+    <meta property="og:image" content="@yield('og_image', asset('images/og-image.jpg'))">
     <meta property="og:site_name" content="{{ config('app.name') }}">
 
     {{-- Twitter Card Meta Tags --}}
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="@yield('twitter_title', config('app.name') . ' - Blog')">
     <meta name="twitter:description" content="@yield('twitter_description', 'Descubre artículos, consejos y noticias en nuestro blog.')">
-    <meta name="twitter:image" content="@yield('twitter_image', asset('images/og-default.jpg'))">
+    <meta name="twitter:image" content="@yield('twitter_image', asset('images/og-image.jpg'))">
 
     {{-- Favicon --}}
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
@@ -35,10 +34,7 @@
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
     {{-- Fonts --}}
-    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.bunny.net/css?family=figtree:300,400,500,600,700,800,900|montserrat:300,400,500,600,700,800&display=swap">
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.bunny.net/css?family=figtree:300,400,500,600,700,800,900|montserrat:300,400,500,600,700,800&display=swap">
-    <noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=figtree:300,400,500,600,700,800,900|montserrat:300,400,500,600,700,800&display=swap"></noscript>
+    @include('partials.fonts')
 
     {{-- Scripts --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -49,19 +45,7 @@
         $gtmId = $blogSettings['google_tag_manager_id'] ?? null;
     @endphp
 
-    @if ($gaId)
-        <!-- Google Analytics -->
-        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
-        <script>
-            window.dataLayer = window.dataLayer || [];
-
-            function gtag() {
-                dataLayer.push(arguments);
-            }
-            gtag('js', new Date());
-            gtag('config', '{{ $gaId }}');
-        </script>
-    @endif
+    @include('partials.analytics', ['gaId' => $gaId])
 
     @if ($gtmId)
         <!-- Google Tag Manager -->
@@ -92,19 +76,6 @@
     @endif
 
     @stack('styles')
-    @if (!$gaId)
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G035SGF3GT"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-
-        function gtag() {
-            dataLayer.push(arguments);
-        }
-        gtag('js', new Date());
-        gtag('config', 'G-G035SGF3GT');
-    </script>
-    @endif
 </head>
 
 

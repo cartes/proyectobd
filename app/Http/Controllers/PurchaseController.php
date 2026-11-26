@@ -373,7 +373,7 @@ class PurchaseController extends Controller
                 ], 401);
             }
 
-            $purchase = Purchase::find($id);
+            $purchase = Purchase::where('user_id', $user->id)->find($id);
 
             if (! $purchase) {
                 return response()->json([

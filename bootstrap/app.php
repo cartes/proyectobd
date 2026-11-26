@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'rate_limit' => \App\Http\Middleware\RateLimitMiddleware::class,
             'has_photo' => \App\Http\Middleware\EnsureHasProfilePhoto::class,
         ]);
+        $middleware->appendToGroup('web', \App\Http\Middleware\SecurityHeaders::class);
         $middleware->validateCsrfTokens(except: [
             'webhook/mercadopago',
         ]);

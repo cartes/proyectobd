@@ -1,22 +1,22 @@
 @extends('layouts.mobile-app')
 
 @php
-    $pageTitle = 'Sugar Babies en ' . $city->name . ', ' . $country->name . ' | BigDad';
+    $pageTitle = 'Sugar Babies en ' . $city->name . ', ' . $country->name . ' | BigDad'
+        . ($users->currentPage() > 1 ? ' – Página ' . $users->currentPage() : '');
     $metaDescription = 'Sugar Babies en ' . $city->name . ', ' . $country->name . ': perfiles moderados, chat solo con match mutuo y total discreción en BigDad. ¡Únete gratis!';
     $canonicalUrl = route('archive.city', [$country->slug, $city->slug]) . ($users->currentPage() > 1 ? '?page=' . $users->currentPage() : '');
-    $ogImage = $users->isNotEmpty() && $users->first()->primaryPhoto ? $users->first()->primaryPhoto->url : asset('favicon.png');
+    $ogImage = $users->isNotEmpty() && $users->first()->primaryPhoto ? $users->first()->primaryPhoto->url : asset('images/og-image.jpg');
 @endphp
 
 @section('full_title', $pageTitle)
 @section('page-title', $pageTitle)
-@section('meta_robots', 'index, follow')
+@section('meta_robots', $users->total() < 3 ? 'noindex, follow' : 'index, follow')
 @section('meta_description', $metaDescription)
 @section('canonical_url', $canonicalUrl)
 
 @push('hreflang')
     @if ($country->iso_code)
         <link rel="alternate" hreflang="es-{{ strtoupper($country->iso_code) }}" href="{{ $canonicalUrl }}">
-        <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl }}">
     @endif
 @endpush
 @section('og_title', $pageTitle)
@@ -30,29 +30,6 @@
 {
     "@@context": "https://schema.org",
     "@@graph": [
-        {
-            "@@type": "BreadcrumbList",
-            "itemListElement": [
-                {
-                    "@@type": "ListItem",
-                    "position": 1,
-                    "name": "BigDad",
-                    "item": "{{ url('/') }}"
-                },
-                {
-                    "@@type": "ListItem",
-                    "position": 2,
-                    "name": "Sugar Babies en {{ $country->name }}",
-                    "item": "{{ route('archive.country', $country->slug) }}"
-                },
-                {
-                    "@@type": "ListItem",
-                    "position": 3,
-                    "name": "{{ $city->name }}",
-                    "item": "{{ route('archive.city', [$country->slug, $city->slug]) }}"
-                }
-            ]
-        },
         {
             "@@type": "CollectionPage",
             "name": "{{ $pageTitle }}",
@@ -98,7 +75,8 @@
                             class="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-white/30 shadow-2xl ring-8 ring-white/10 animate-float flex items-center justify-center"
                             style="background: rgba(var(--primary-rgb, 219, 39, 119), 0.3);">
                             <img src="https://flagcdn.com/w160/{{ strtolower($country->iso_code) }}.png"
-                                alt="{{ $country->name }}" class="w-full h-full object-cover opacity-60">
+                                alt="{{ $country->name }}" width="160" height="107" decoding="async"
+                                class="w-full h-full object-cover opacity-60">
                             <div class="absolute inset-0 flex items-center justify-center text-5xl">🏙️</div>
                         </div>
                         <div class="absolute -bottom-2 -right-2 bg-white rounded-full p-2 shadow-lg border border-pink-100">
@@ -107,14 +85,7 @@
                     </div>
 
                     <div class="text-center md:text-left">
-                        {{-- Breadcrumb --}}
-                        <div class="flex items-center gap-2 text-white/50 text-xs font-bold uppercase tracking-widest mb-3">
-                            <a href="{{ route('archive.country', $country->slug) }}" class="hover:text-white/80 transition-colors">
-                                {{ $country->name }}
-                            </a>
-                            <span>›</span>
-                            <span class="text-pink-400">{{ $city->name }}</span>
-                        </div>
+                        <x-breadcrumbs class="mb-3 flex justify-center md:justify-start" :items="[['BigDad', url('/')], ['Sugar Babies', route('archive.countries')], [$country->name, route('archive.country', $country->slug)], [$city->name, null]]" />
                         <h1
                             class="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter drop-shadow-2xl leading-tight">
                             Sugar Babies <br>
@@ -248,6 +219,29 @@
                         </div>
                     </div>
                 </div>
+            @endif
+
+            {{-- Otras ciudades del mismo país (enlazado interno) --}}
+            @if ($otherCities->isNotEmpty())
+                <nav aria-label="Otras ciudades en {{ $country->name }}" class="max-w-7xl mx-auto px-6 md:px-10 pb-16">
+                    <h2 class="text-white text-xl md:text-2xl font-black uppercase tracking-tight mb-4">Otras ciudades en {{ $country->name }}</h2>
+                    <ul class="flex flex-wrap gap-3">
+                        @foreach ($otherCities as $other)
+                            <li>
+                                <a href="{{ route('archive.city', [$country->slug, $other->slug]) }}"
+                                    class="inline-block px-5 py-2 rounded-full border border-white/20 bg-white/5 text-white/80 text-sm font-bold hover:bg-white/10 hover:text-white transition-colors">
+                                    Sugar Babies en {{ $other->name }}
+                                </a>
+                            </li>
+                        @endforeach
+                        <li>
+                            <a href="{{ route('archive.country', $country->slug) }}"
+                                class="inline-block px-5 py-2 rounded-full border border-pink-500/40 bg-pink-500/10 text-pink-300 text-sm font-bold hover:bg-pink-500/20 transition-colors">
+                                Todo {{ $country->name }}
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
             @endif
         </div>
     </div>

@@ -53,7 +53,7 @@ class RegisteredUserController extends Controller
         $isSugarBaby = $request->input('user_type') === 'sugar_baby';
 
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', 'regex:/^[\pL\pM\pN .\'-]+$/u'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'user_type' => ['required', 'in:sugar_daddy,sugar_baby'],

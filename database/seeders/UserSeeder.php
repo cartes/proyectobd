@@ -11,20 +11,19 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         // Administrador (usa tu email personal aquí)
-        User::create([
+        $admin = new User([
             'name' => 'Cristian Cartes',
             'email' => 'cristiancartesa@gmail.com', // 👈 Pon tu email aquí
             'password' => Hash::make('123456'),
             'user_type' => 'sugar_daddy', // Técnicamente no importa para admin
             'gender' => 'male',
-            'role' => 'admin', // 🔥 Este es el importante
             'birth_date' => '1985-05-15',
             'city' => 'Santiago',
             'bio' => 'Administrador de la plataforma Big-dad',
             'is_verified' => true,
-            'is_premium' => true,
             'email_verified_at' => now(),
         ]);
+        $admin->forceFill(['role' => 'admin', 'is_premium' => true])->save();
 
         // // Sugar Daddy 1
         // User::create([

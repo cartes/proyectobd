@@ -18,6 +18,10 @@ return [
         'token' => env('POSTMARK_TOKEN'),
     ],
 
+    'google_analytics' => [
+        'id' => env('GOOGLE_ANALYTICS_ID', 'G-G035SGF3GT'),
+    ],
+
     'resend' => [
         'key' => env('RESEND_KEY'),
     ],

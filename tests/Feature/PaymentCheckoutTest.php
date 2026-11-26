@@ -20,6 +20,7 @@ class PaymentCheckoutTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->markTestSkipped('Route /api/v1/checkout disabled for security (client-supplied amount).');
 
         $this->user = User::factory()->create(['user_type' => 'sugar_daddy']);
         $this->plan = SubscriptionPlan::factory()->create([
