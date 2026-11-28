@@ -24,7 +24,7 @@
 return [
 
     // Países destacados en la home y en el blog (enlaces internos).
-    'featured' => ['uruguay', 'republica-dominicana'],
+    'featured' => ['uruguay', 'republica-dominicana', 'colombia', 'argentina', 'chile'],
 
     'countries' => [
 
