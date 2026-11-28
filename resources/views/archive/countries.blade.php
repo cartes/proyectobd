@@ -42,7 +42,7 @@
                         <a class="directory-primary" href="#explorar-paises">Explorar países <span aria-hidden="true">↓</span></a>
                     </div>
                     <aside class="directory-note" aria-label="Cómo funciona BigDad">
-                        <span class="directory-note-number" aria-hidden="true">01 / 03</span>
+                        <span class="directory-note-number">ASÍ FUNCIONA BIGDAD</span>
                         <h2>Empieza por un lugar.<br>Encuentra una conexión.</h2>
                         <ol>
                             <li><span aria-hidden="true">01</span> Elige tu país o ciudad</li>
