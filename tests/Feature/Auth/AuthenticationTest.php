@@ -51,4 +51,19 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect('/');
     }
+
+    public function test_expired_session_redirects_to_login(): void
+    {
+        \Illuminate\Support\Facades\Route::get('/test-session-expired', function () {
+            abort(419);
+        });
+
+        $response = $this->get('/test-session-expired');
+
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHas('status', 'Tu sesión ha expirado por inactividad. Por favor, inicia sesión nuevamente.');
+
+        $jsonResponse = $this->getJson('/test-session-expired');
+        $jsonResponse->assertStatus(419);
+    }
 }

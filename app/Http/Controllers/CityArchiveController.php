@@ -16,7 +16,10 @@ class CityArchiveController extends Controller
             ->where('country_id', $country->id)
             ->where('city_id', $city->id)
             ->where('is_active', true)
-            ->whereHas('profileDetail', fn ($q) => $q->where('is_private', false))
+            ->where(function ($query) {
+                $query->whereDoesntHave('profileDetail')
+                    ->orWhereHas('profileDetail', fn ($q) => $q->where('is_private', false));
+            })
             ->with(['profileDetail', 'primaryPhoto', 'country', 'cityModel'])
             ->latest()
             ->paginate(12);

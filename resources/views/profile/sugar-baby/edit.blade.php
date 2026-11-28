@@ -16,8 +16,8 @@
         @method('PUT')
 
         {{-- Perfil Privado (HIGHLIGHT) --}}
-        <div
-            class="bg-gradient-to-r from-pink-900 to-rose-900 rounded-3xl shadow-2xl p-8 mb-8 border-2 border-pink-400/30 overflow-hidden relative">
+        <div id="privacidad"
+            class="bg-gradient-to-r from-pink-900 to-rose-900 rounded-3xl shadow-2xl p-8 mb-8 border-2 border-pink-400/30 overflow-hidden relative scroll-mt-24">
             <div class="absolute top-0 right-0 p-4 opacity-10">
                 <svg class="w-24 h-24 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1"

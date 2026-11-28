@@ -203,6 +203,12 @@
     </div>
     @stack('scripts')
 
+    @auth
+        @if(Auth::user()->isSugarBaby() && !(Auth::user()->profileDetail?->is_private ?? false))
+            @include('components.modals.sugar-baby-privacy-modal')
+        @endif
+    @endauth
+
 </body>
 
 </html>

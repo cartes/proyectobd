@@ -105,6 +105,10 @@ class RegisteredUserController extends Controller
                 $photo->setAsPrimary();
             }
 
+            $user->profileDetail()->create([
+                'is_private' => false,
+            ]);
+
             return $user;
         });
 

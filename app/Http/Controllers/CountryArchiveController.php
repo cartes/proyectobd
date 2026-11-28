@@ -23,8 +23,9 @@ class CountryArchiveController extends Controller
             $users = User::where('user_type', 'sugar_baby')
                 ->where('country_id', $country->id)
                 ->where('is_active', true)
-                ->whereHas('profileDetail', function ($query) {
-                    $query->where('is_private', false);
+                ->where(function ($query) {
+                    $query->whereDoesntHave('profileDetail')
+                        ->orWhereHas('profileDetail', fn ($q) => $q->where('is_private', false));
                 })
                 ->with(['profileDetail', 'primaryPhoto', 'country'])
                 ->latest()
@@ -34,7 +35,10 @@ class CountryArchiveController extends Controller
                 ->active()
                 ->whereHas('users', fn ($q) => $q->where('user_type', 'sugar_baby')
                     ->where('is_active', true)
-                    ->whereHas('profileDetail', fn ($q2) => $q2->where('is_private', false)))
+                    ->where(function ($query) {
+                        $query->whereDoesntHave('profileDetail')
+                            ->orWhereHas('profileDetail', fn ($q2) => $q2->where('is_private', false));
+                    }))
                 ->orderBy('name')
                 ->get(['id', 'name', 'slug']);
         }

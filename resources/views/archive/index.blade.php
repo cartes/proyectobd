@@ -135,9 +135,9 @@
             {{-- Enlace cruzado babies <-> daddies del mismo país --}}
             <nav aria-label="Más sobre {{ $country->name }}" class="px-6 md:px-10 pb-10 max-w-4xl mx-auto">
                 <a href="{{ $otherUrl }}"
-                    class="block glass-card rounded-2xl p-6 border border-white/10 hover:border-pink-500/50 transition-all text-center">
-                    <span class="text-white/60 text-xs font-black uppercase tracking-widest">También te puede interesar</span>
-                    <span class="block text-xl font-black text-white mt-2">
+                    class="block bg-slate-950/80 backdrop-blur-xl rounded-3xl p-6 md:p-8 border border-white/10 hover:border-pink-500/50 transition-all text-center group shadow-2xl">
+                    <span class="text-pink-400 text-xs font-black uppercase tracking-widest block mb-1">También te puede interesar</span>
+                    <span class="text-xl md:text-2xl font-black text-white group-hover:text-pink-300 transition-colors">
                         {{ $isDaddy ? 'Sugar Babies' : 'Sugar Daddy' }} en {{ $country->name }} →
                     </span>
                 </a>
@@ -150,7 +150,7 @@
                     <div class="flex flex-wrap gap-3">
                         @foreach ($countryCities as $cityItem)
                             <a href="{{ route('archive.city', [$country->slug, $cityItem->slug]) }}"
-                                class="px-4 py-2 glass-card rounded-full text-white/70 text-xs font-bold border border-white/10 hover:border-pink-500/50 hover:text-white transition-all">
+                                class="px-4 py-2 bg-slate-900/90 rounded-full text-slate-200 text-xs font-bold border border-white/15 hover:border-pink-500/50 hover:text-white transition-all shadow-md">
                                 {{ $cityItem->name }}
                             </a>
                         @endforeach

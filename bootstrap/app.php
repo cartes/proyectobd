@@ -33,5 +33,13 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->respond(function ($response, $e, $request) {
+            if ($response->getStatusCode() === 419) {
+                return $request->expectsJson()
+                    ? response()->json(['message' => 'Tu sesión ha expirado.'], 419)
+                    : redirect()->route('login')->with('status', 'Tu sesión ha expirado por inactividad. Por favor, inicia sesión nuevamente.');
+            }
+
+            return $response;
+        });
     })->create();
