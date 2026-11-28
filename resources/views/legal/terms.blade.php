@@ -45,7 +45,7 @@
                 Términos y Condiciones
             </h1>
             <p class="text-gray-400 text-lg">
-                Última actualización: {{ now()->format('d/m/Y') }}
+                Última actualización: {{ config('legal.updated_at') }}
             </p>
         </div>
 
@@ -137,24 +137,11 @@
                 <!-- Suscripciones Premium -->
                 <section>
                     <h2 class="text-3xl font-bold text-amber-400 mb-4">5. Suscripciones Premium</h2>
-                    <div class="space-y-4 text-gray-300">
-                        <h3 class="text-xl font-bold text-white">5.1 Planes de Pago</h3>
-                        <p class="leading-relaxed">
-                            Ofrecemos suscripciones premium que otorgan acceso a funciones adicionales. Los precios y
-                            beneficios están claramente indicados en nuestra plataforma.
-                        </p>
-
-                        <h3 class="text-xl font-bold text-white mt-6">5.2 Facturación</h3>
-                        <p class="leading-relaxed">
-                            Las suscripciones se renuevan automáticamente a menos que las canceles antes de la fecha de
-                            renovación. Utilizamos procesadores de pago seguros de terceros (Mercado Pago).
-                        </p>
-
-                        <h3 class="text-xl font-bold text-white mt-6">5.3 Reembolsos</h3>
-                        <p class="leading-relaxed">
-                            Los pagos son generalmente no reembolsables, excepto cuando lo exija la ley o en casos de
-                            error de facturación comprobado.
-                        </p>
+                    <div class="space-y-4 text-gray-300 leading-relaxed">
+                        <p><strong class="text-white">5.1 Planes de pago.</strong> Los precios y beneficios de cada plan se indican en la plataforma. Algunas funciones, como ver el WhatsApp o Instagram de una Sugar Baby (solo Sugar Daddies) o el perfil privado, dependen del plan.</p>
+                        <p><strong class="text-white">5.2 Facturación.</strong> Las suscripciones se renuevan automáticamente salvo que las canceles antes de la fecha de renovación. Los pagos se procesan con Mercado Pago.</p>
+                        <p><strong class="text-white">5.3 Reembolsos.</strong> Los pagos son generalmente no reembolsables, excepto cuando lo exija la ley (incluidos los derechos que te correspondan como consumidor) o en casos de error de facturación comprobado.</p>
+                        <p><strong class="text-white">5.4 Premium de cortesía.</strong> BigDad puede otorgar acceso premium gratuito, por ejemplo con fines promocionales. Equivale a las funciones de los planes de tu tipo de usuario, tiene fecha de vencimiento, no genera cobros ni renovación automática y puede revocarse. Al terminar dejas de tener esas funciones; revisa entonces tu configuración de privacidad y contacto.</p>
                     </div>
                 </section>
 
@@ -165,8 +152,11 @@
                         <h3 class="text-xl font-bold text-white">6.1 Propiedad</h3>
                         <p class="leading-relaxed">
                             Conservas todos los derechos sobre el contenido que publicas. Sin embargo, nos otorgas una
-                            licencia mundial, no exclusiva y libre de regalías para usar, mostrar y distribuir tu
-                            contenido en la plataforma.
+                            licencia no exclusiva y libre de regalías para alojar, adaptar (por ejemplo,
+                            redimensionar) y mostrar tu contenido con el fin de operar el servicio, incluidas las páginas
+                            públicas solo si las activaste. La licencia termina cuando eliminas el contenido o tu cuenta,
+                            sin perjuicio de lo que debamos conservar por ley. Declaras tener los derechos sobre las fotos
+                            que subes y que en ellas no aparecen menores ni terceros sin su consentimiento.
                         </p>
 
                         <h3 class="text-xl font-bold text-white mt-6">6.2 Moderación</h3>
@@ -179,20 +169,16 @@
 
                 <!-- Privacidad y Seguridad -->
                 <section>
-                    <h2 class="text-3xl font-bold text-amber-400 mb-4">7. Privacidad y Seguridad</h2>
-                    <div class="space-y-4 text-gray-300">
-                        <p class="leading-relaxed">
-                            Tu privacidad es importante para nosotros. Consulta nuestra
-                            <a href="{{ route('legal.privacy') }}"
-                                class="text-amber-400 hover:text-amber-300 underline">
-                                Política de Privacidad
-                            </a>
-                            para entender cómo recopilamos, usamos y protegemos tu información.
-                        </p>
-                        <p class="leading-relaxed">
-                            Implementamos medidas de seguridad razonables, pero no podemos garantizar la seguridad
-                            absoluta de tus datos. Usas la plataforma bajo tu propio riesgo.
-                        </p>
+                    <h2 class="text-3xl font-bold text-amber-400 mb-4">7. Privacidad y Visibilidad del Perfil</h2>
+                    <div class="space-y-4 text-gray-300 leading-relaxed">
+                        <p>El tratamiento de tus datos se describe en nuestra <a href="{{ route('legal.privacy') }}" class="text-amber-400 underline">Política de Privacidad</a>.</p>
+                        <ul class="list-disc list-outside space-y-2 ml-6">
+                            <li><strong class="text-white">Páginas públicas:</strong> las Sugar Babies pueden elegir mostrar su foto principal, nombre, edad, ciudad e intereses a visitantes sin cuenta y en buscadores. Se activa o desactiva gratis en cualquier momento.</li>
+                            <li><strong class="text-white">Perfil completo:</strong> requiere una cuenta. Los datos de contacto tienen las restricciones de plan descritas en la sección 5.</li>
+                            <li><strong class="text-white">Perfil privado:</strong> función de pago o de cortesía que oculta tu perfil de la búsqueda y de las páginas públicas; tus matches pueden verlo.</li>
+                        </ul>
+                        <p>Queda prohibido copiar, recopilar de forma automatizada, redistribuir o usar fuera de la plataforma fotos o datos de otros miembros.</p>
+                        <p>Aplicamos medidas de seguridad razonables, pero no podemos garantizar la seguridad absoluta de tus datos.</p>
                     </div>
                 </section>
 
@@ -231,7 +217,8 @@
                             <li>Lo consideramos necesario para proteger la plataforma o a otros usuarios</li>
                         </ul>
                         <p class="leading-relaxed mt-4">
-                            Puedes cancelar tu cuenta en cualquier momento desde la configuración de tu perfil.
+                            Puedes eliminar tu cuenta en cualquier momento desde "Editar perfil" → "Eliminar mi cuenta".
+                            Esto cancela tu suscripción activa y borra tu contenido, según la Política de Privacidad.
                         </p>
                     </div>
                 </section>
@@ -255,7 +242,8 @@
                     <div class="space-y-4 text-gray-300">
                         <p class="leading-relaxed">
                             Estos términos se rigen por las leyes de Chile. Cualquier disputa se resolverá en los
-                            tribunales competentes de Santiago, Chile.
+                            tribunales competentes de Santiago, Chile, sin perjuicio de los derechos que las leyes de
+                            protección al consumidor y de datos personales de tu país te reconozcan de forma irrenunciable.
                         </p>
                     </div>
                 </section>
@@ -267,13 +255,7 @@
                         <p class="leading-relaxed">
                             Si tienes preguntas sobre estos Términos y Condiciones, contáctanos:
                         </p>
-                        <div class="bg-white/5 border border-white/10 rounded-2xl p-6 mt-4">
-                            <p class="text-white font-bold mb-2">BigDad</p>
-                            <p>Email: <a href="mailto:legal@big-dad.com"
-                                    class="text-amber-400 hover:text-amber-300">legal@big-dad.com</a></p>
-                            <p>Soporte: <a href="mailto:soporte@big-dad.com"
-                                    class="text-amber-400 hover:text-amber-300">soporte@big-dad.com</a></p>
-                        </div>
+                        @include('legal._controller')
                     </div>
                 </section>
 

@@ -335,12 +335,25 @@
                 </div>
             </div>
 
-            <!-- Términos -->
-            <div>
+            <!-- Consentimientos -->
+            <div class="space-y-3">
                 <label class="flex items-start space-x-2 text-xs text-gray-600">
-                    <input type="checkbox" required
+                    <input type="checkbox" name="accept_terms" value="1" required @checked(old('accept_terms'))
                         class="mt-1 rounded border-gray-300 text-purple-600 focus:ring-purple-500">
-                    <span>Acepto los términos y condiciones y la política de privacidad de BigDad</span>
+                    <span>Soy mayor de 18 años y acepto los
+                        <a href="{{ route('legal.terms') }}" target="_blank" class="underline text-purple-600">Términos y Condiciones</a>
+                        y la
+                        <a href="{{ route('legal.privacy') }}" target="_blank" class="underline text-purple-600">Política de Privacidad</a>,
+                        incluido el tratamiento de los datos sensibles que yo publique.</span>
+                </label>
+                <x-input-error :messages="$errors->get('accept_terms')" />
+
+                <label x-show="userType === 'sugar_baby'" class="flex items-start space-x-2 text-xs text-gray-600">
+                    <input type="checkbox" name="show_on_public_pages" value="1" @checked(old('show_on_public_pages'))
+                        class="mt-1 rounded border-gray-300 text-pink-600 focus:ring-pink-500">
+                    <span><strong>Opcional:</strong> quiero que mi foto principal, nombre, edad, ciudad e intereses aparezcan en
+                        las páginas públicas de BigDad (visibles sin iniciar sesión y en Google). Más Sugar Daddies podrán
+                        descubrirme. Puedo desactivarlo gratis cuando quiera.</span>
                 </label>
             </div>
 

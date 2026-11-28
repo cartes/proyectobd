@@ -4,15 +4,17 @@
         <h2 id="perfiles-heading" class="text-2xl md:text-3xl font-black text-white tracking-tight mb-8">
             Perfiles de Sugar Babies en {{ $country->name }}
         </h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6 xl:gap-10">
                     @foreach ($users as $profile)
                         <div
                             class="glass-card rounded-[2.5rem] overflow-hidden group hover:scale-[1.02] transition-all duration-500 relative flex flex-col border border-white/10 shadow-2xl">
 
                             {{-- Foto Principal --}}
                             <div class="relative aspect-[3/4] overflow-hidden">
-                                @if ($profile->primaryPhoto)
-                                    <img src="{{ $profile->primaryPhoto->url }}" alt="{{ $profile->name }}"
+                                <a href="{{ route('profile.public', $profile) }}" class="absolute inset-0 z-10"
+                                    aria-label="Vista previa del perfil de {{ $profile->name }}"></a>
+                                @if ($profile->approvedPrimaryPhoto)
+                                    <img src="{{ $profile->approvedPrimaryPhoto->url }}" alt="{{ $profile->name }}"
                                         width="480" height="640" decoding="async"
                                         loading="{{ $loop->index < 4 ? 'eager' : 'lazy' }}"
                                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
@@ -75,14 +77,7 @@
                                 </div>
                             </div>
 
-                            {{-- Botón CTA --}}
-                            <div class="p-6 bg-black/10 backdrop-blur-xl border-t border-white/5">
-                                <a href="{{ url('/profile/' . $profile->id) }}"
-                                    class="block w-full py-4 text-white font-black rounded-2xl text-xs uppercase tracking-widest transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg border border-white/20 text-center"
-                                    style="background: var(--theme-gradient);">
-                                    Ver Perfil Completo
-                                </a>
-                            </div>
+                            @include('archive._card-cta')
                         </div>
                     @endforeach
         </div>

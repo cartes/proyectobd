@@ -91,6 +91,72 @@
         @apply bg-gray-900/60 backdrop-blur-lg border border-gray-700/30 shadow-2xl;
     }
 
+    /* Menú lateral, panel móvil y barra inferior */
+    .side-panel {
+        background: var(--theme-sidebar, #fff);
+        color: #374151;
+    }
+
+    .side-divider {
+        border-color: rgba(15, 23, 42, 0.08);
+    }
+
+    .side-muted {
+        color: #4b5563;
+    }
+
+    .side-link {
+        @apply flex items-center gap-4 px-4 py-3.5 rounded-2xl font-black text-xs uppercase tracking-widest transition-colors;
+    }
+
+    .side-link:hover {
+        background: rgba(var(--theme-primary-rgb), 0.08);
+        color: #be123c;
+    }
+
+    .side-link-active,
+    .side-link-active:hover {
+        background: var(--theme-gradient);
+        color: #fff;
+    }
+
+    .bottom-link {
+        @apply flex flex-col items-center justify-center gap-1 h-full text-[10px] font-black uppercase tracking-tight;
+        color: #4b5563;
+    }
+
+    .bottom-link-active {
+        color: #be123c;
+    }
+
+    .theme-sd .side-panel {
+        color: #e5e7eb;
+    }
+
+    .theme-sd .side-divider {
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .theme-sd .side-muted,
+    .theme-sd .bottom-link {
+        color: #9ca3af;
+    }
+
+    .theme-sd .side-link:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: #fff;
+    }
+
+    .theme-sd .side-link-active,
+    .theme-sd .side-link-active:hover {
+        background: var(--theme-gradient);
+        color: #fff;
+    }
+
+    .theme-sd .bottom-link-active {
+        color: #c4b5fd;
+    }
+
     .theme-btn {
         @apply px-6 py-4 rounded-2xl font-black uppercase tracking-widest text-xs transition-all duration-300 transform active:scale-95 shadow-xl;
         background: var(--theme-gradient);

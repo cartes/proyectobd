@@ -287,27 +287,41 @@ class SubscriptionService
         // ✅ AGREGAR ->first() para obtener el modelo, no la relación
         $subscription = $user->activeSubscription()->first();
 
-        // Si no tiene suscripción activa, retornar features gratuitas
-        if (! $subscription) {
-            return [
-                'unlimited_likes' => false,
-                'super_likes' => false,
-                'rewind' => false,
-                'boost_monthly' => false,
-                'advanced_filters' => false,
-                'no_ads' => false,
-                'priority_verification' => false,
-                'private_profiles' => false,
-                'extended_photos' => false,
-                'share_data' => false,
-                'plan_name' => 'Gratis',
-                'expires_at' => null,
-            ];
+        if ($subscription) {
+            return $this->mapFeatures(
+                $subscription->plan?->features ?? [],
+                $subscription->plan?->name ?? 'Desconocido',
+                $subscription->ends_at
+            );
         }
 
-        // Features según el plan (puedes personalizarlas por plan)
-        $features = $subscription->plan?->features ?? [];
+        // Premium manual (otorgado por admin): recibe todas las features de los planes activos de su rol (equivalente PRO)
+        if ($user->is_premium && $user->premium_until?->isFuture()) {
+            $roleFeatures = SubscriptionPlan::where('is_active', true)
+                ->where('target_user_type', $user->user_type)
+                ->pluck('features')
+                ->flatten()
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
 
+            return $this->mapFeatures(
+                $roleFeatures ?: ['unlimited_likes', 'private_profiles', 'share_data'],
+                'Premium (cortesía)',
+                $user->premium_until
+            );
+        }
+
+        // Sin suscripción activa: features gratuitas
+        return $this->mapFeatures([], 'Gratis', null);
+    }
+
+    /**
+     * Mapear la lista de features de un plan al array de permisos
+     */
+    private function mapFeatures(array $features, string $planName, $expiresAt): array
+    {
         return [
             'unlimited_likes' => in_array('unlimited_likes', $features),
             'super_likes' => in_array('super_likes', $features),
@@ -319,8 +333,8 @@ class SubscriptionService
             'private_profiles' => in_array('private_profiles', $features),
             'extended_photos' => in_array('extended_photos', $features),
             'share_data' => in_array('share_data', $features),
-            'plan_name' => $subscription->plan?->name ?? 'Desconocido',
-            'expires_at' => $subscription->ends_at,
+            'plan_name' => $planName,
+            'expires_at' => $expiresAt,
         ];
     }
 

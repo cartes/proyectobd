@@ -12,7 +12,7 @@
 
     $pageTitle = $seo['meta_title'] . ($currentPage > 1 ? ' – Página ' . $currentPage : '');
     $metaDescription = $seo['meta_description'];
-    $ogImage = $hasProfiles && $users->first()->primaryPhoto ? $users->first()->primaryPhoto->url : asset('images/og-image.jpg');
+    $ogImage = $hasProfiles && $users->first()->approvedPrimaryPhoto ? $users->first()->approvedPrimaryPhoto->url : asset('images/og-image.jpg');
     // /sugar-daddies sin contenido propio sería una página casi vacía: no se indexa (ni entra al sitemap).
     $metaRobots = $isDaddy && !$seo['has_content'] ? 'noindex, follow' : 'index, follow';
 
@@ -35,6 +35,7 @@
             'itemListElement' => $users->values()->map(fn ($profile, $index) => [
                 '@type' => 'ListItem',
                 'position' => (($users->currentPage() - 1) * $users->perPage()) + $index + 1,
+                'url' => route('profile.public', $profile),
                 'name' => "{$profile->name}, {$profile->age} años – " . ($profile->city ?? $country->name),
             ])->all(),
         ];
@@ -86,11 +87,11 @@
                 <div class="absolute -top-24 -right-24 w-64 h-64 bg-pink-500/20 rounded-full blur-3xl"></div>
                 <div class="absolute top-1/2 -left-12 w-48 h-48 bg-fuchsia-500/10 rounded-full blur-2xl"></div>
 
-                <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center md:items-start gap-8 relative z-10">
+                <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center lg:items-start gap-8 relative z-10">
                     {{-- Bandera Gigante y Redonda --}}
                     <div class="relative">
                         <div
-                            class="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-white/30 shadow-2xl ring-8 ring-white/10 animate-float">
+                            class="w-32 h-32 xl:w-40 xl:h-40 rounded-full overflow-hidden border-4 border-white/30 shadow-2xl ring-8 ring-white/10 animate-float">
                             <img src="https://flagcdn.com/w160/{{ strtolower($country->iso_code) }}.png"
                                 alt="Bandera de {{ $country->name }}" width="160" height="107"
                                 decoding="async" class="w-full h-full object-cover">
@@ -100,16 +101,16 @@
                         </div>
                     </div>
 
-                    <div class="text-center md:text-left">
-                        <x-breadcrumbs class="mb-3 flex justify-center md:justify-start" :items="[['BigDad', url('/')], ['Sugar Babies', route('archive.countries')], [$roleLabel . ' en ' . $country->name, null]]" />
+                    <div class="text-center lg:text-left">
+                        <x-breadcrumbs class="mb-3 flex justify-center lg:justify-start" :items="[['BigDad', url('/')], ['Sugar Babies', route('archive.countries')], [$roleLabel . ' en ' . $country->name, null]]" />
                         <h1
-                            class="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter drop-shadow-2xl leading-tight">
+                            class="text-4xl xl:text-6xl font-black text-white uppercase tracking-tighter drop-shadow-2xl leading-tight">
                             {{ $roleLabel }} en <br>
                             <span
                                 class="text-pink-400 drop-shadow-[0_0_15px_rgba(244,114,182,0.4)]">{{ $country->name }}</span>
                         </h1>
                         <p
-                            class="text-white/80 text-lg font-black mt-4 uppercase tracking-[0.2em] flex items-center justify-center md:justify-start gap-3">
+                            class="text-white/80 text-lg font-black mt-4 uppercase tracking-[0.2em] flex items-center justify-center lg:justify-start gap-3">
                             <span class="w-8 h-[2px] bg-pink-500"></span>
                             @if ($hasProfiles)
                                 {{ $users->total() }} Perfiles Públicos

@@ -69,6 +69,7 @@ class CountryDirectoryService
         return User::query()
             ->where('user_type', 'sugar_baby')
             ->where('is_active', true)
+            ->where('show_on_public_pages', true)
             ->whereHas('profileDetail', fn ($q) => $q->where('is_private', false));
     }
 }

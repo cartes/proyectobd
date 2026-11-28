@@ -18,6 +18,8 @@ class ProfileController
 
         $authUser = Auth::user();
 
+        abort_if($user->account_deleted_at !== null, 404);
+
         // Verifica si hay match (para lógica posterior)
         $hasMatch = $user->id !== $authUser->id && $authUser->hasMatchWith($user);
 
@@ -60,9 +62,13 @@ class ProfileController
             $isRestricted = true;
         }
 
-        // ✅ PERMISOS DE VISIÓN (El que ve debe ser premium para ver Redes Sociales)
+        // ✅ PERMISOS DE VISIÓN (El que ve debe ser de pago para ver Redes Sociales)
+        // Los contactos de una Sugar Baby solo los ve un Sugar Daddy de pago.
         $viewerFeatures = app(\App\Services\SubscriptionService::class)->getUserFeatures($authUser);
-        $canSeeSocial = $viewerFeatures['share_data'] || $authUser->is_premium;
+        $viewerIsPaid = $viewerFeatures['share_data'] || $authUser->isPremium();
+        $canSeeSocial = $user->user_type === 'sugar_baby'
+            ? ($authUser->isSugarDaddy() && $viewerIsPaid)
+            : $viewerIsPaid;
 
         // El WhatsApp solo lo pueden compartir los Babies (por ahora)
         $canSeeWhatsapp = $canSeeSocial && $user->user_type === 'sugar_baby';

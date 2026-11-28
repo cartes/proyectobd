@@ -57,6 +57,11 @@ Route::middleware(['auth', 'verified', 'has_photo'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 });
 
+// Eliminación de cuenta: disponible aunque el email no esté verificado
+Route::delete('/account', [\App\Http\Controllers\AccountController::class, 'destroy'])
+    ->middleware(['auth', 'throttle:5,1'])
+    ->name('account.destroy');
+
 Route::middleware(['auth', 'verified'])->group(function () {
 
     /**
@@ -311,6 +316,12 @@ Route::get('/sugar-babies/{country:slug}/{city:slug}', [\App\Http\Controllers\Ci
 Route::get('/sugar-daddies/{country:slug}', [\App\Http\Controllers\CountryArchiveController::class, 'index'])
     ->defaults('type', 'sugar_daddy')
     ->name('archive.country.daddies');
+
+// Perfil lite público de Sugar Babies (invitados). Logueados son redirigidos a /profile/{user}.
+Route::get('/perfil/{user}', [\App\Http\Controllers\PublicProfileController::class, 'show'])
+    ->whereNumber('user')
+    ->middleware('throttle:60,1')
+    ->name('profile.public');
 
 // Tracking de Engagement desde Email
 Route::get('/e/{token}', [App\Http\Controllers\EngagementController::class, 'track'])->name('engagement.track');

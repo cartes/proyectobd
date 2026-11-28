@@ -75,6 +75,9 @@ class User extends Authenticatable implements MustVerifyEmail
             'last_email_interaction_at' => 'datetime',
             'boost_until' => 'datetime',
             'profile_boost_active' => 'boolean',
+            'show_on_public_pages' => 'boolean',
+            'terms_accepted_at' => 'datetime',
+            'account_deleted_at' => 'datetime',
             'auto_renew' => 'boolean',
             'payment_preferences' => 'json',
         ];
@@ -122,6 +125,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function primaryPhoto()
     {
         return $this->hasOne(ProfilePhoto::class)->where('is_primary', true);
+    }
+
+    /**
+     * Foto principal aprobada por moderación (para páginas públicas).
+     * Nota: $user->primaryPhoto lo intercepta getPrimaryPhotoAttribute() y no usa eager loading.
+     */
+    public function approvedPrimaryPhoto()
+    {
+        return $this->hasOne(ProfilePhoto::class)->where('is_primary', true)->approved();
     }
 
     /**
@@ -508,7 +520,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getAgeAttribute(): ?int
     {
-        return $this->birth_date ? now()->diffInYears($this->birth_date) : null;
+        return $this->birth_date?->age;
     }
 
     public function hasCompleteProfile(): bool
@@ -630,6 +642,10 @@ class User extends Authenticatable implements MustVerifyEmail
             'birth_date' => $data['birth_date'] ?? $this->birth_date,
             'bio' => $data['bio'] ?? $this->bio,
         ]);
+
+        if (array_key_exists('show_on_public_pages', $data)) {
+            $this->forceFill(['show_on_public_pages' => (bool) $data['show_on_public_pages']])->save();
+        }
 
         // 2. Preparar datos para 'profile_details'
         $profileData = [

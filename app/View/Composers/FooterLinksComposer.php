@@ -55,6 +55,7 @@ class FooterLinksComposer
                     'users as public_sugar_babies_count' => function ($query) {
                         $query->where('user_type', 'sugar_baby')
                             ->where('is_active', true)
+                            ->where('show_on_public_pages', true)
                             ->whereHas('profileDetail', function ($profileQuery) {
                                 $profileQuery->where('is_private', false);
                             });

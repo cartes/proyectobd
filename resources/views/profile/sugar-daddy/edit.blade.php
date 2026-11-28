@@ -547,6 +547,7 @@
 
     {{-- Seguridad (formulario separado) --}}
     @include('profile.partials.premium-password-form')
+    @include('profile.partials.delete-account')
 
     @push('scripts')
         <script>

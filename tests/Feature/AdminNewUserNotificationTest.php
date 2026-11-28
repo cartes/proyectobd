@@ -27,6 +27,7 @@ class AdminNewUserNotificationTest extends TestCase
         ]);
 
         $this->post('/register', [
+            'accept_terms' => '1',
             'name' => 'Test User',
             'email' => 'newuser@example.com',
             'password' => 'Password123!',
@@ -58,6 +59,7 @@ class AdminNewUserNotificationTest extends TestCase
         ]);
 
         $this->post('/register', [
+            'accept_terms' => '1',
             'name' => 'Test User',
             'email' => 'newuser2@example.com',
             'password' => 'Password123!',

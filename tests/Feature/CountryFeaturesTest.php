@@ -52,6 +52,7 @@ class CountryFeaturesTest extends TestCase
         $this->seed(\Database\Seeders\CountrySeeder::class);
 
         $response = $this->post('/register', [
+            'accept_terms' => '1',
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',
@@ -71,6 +72,7 @@ class CountryFeaturesTest extends TestCase
         $country = Country::where('iso_code', 'CL')->first();
 
         $response = $this->post('/register', [
+            'accept_terms' => '1',
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',

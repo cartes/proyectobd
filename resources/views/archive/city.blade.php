@@ -5,7 +5,7 @@
         . ($users->currentPage() > 1 ? ' – Página ' . $users->currentPage() : '');
     $metaDescription = 'Sugar Babies en ' . $city->name . ', ' . $country->name . ': perfiles moderados, chat solo con match mutuo y total discreción en BigDad. ¡Únete gratis!';
     $canonicalUrl = route('archive.city', [$country->slug, $city->slug]) . ($users->currentPage() > 1 ? '?page=' . $users->currentPage() : '');
-    $ogImage = $users->isNotEmpty() && $users->first()->primaryPhoto ? $users->first()->primaryPhoto->url : asset('images/og-image.jpg');
+    $ogImage = $users->isNotEmpty() && $users->first()->approvedPrimaryPhoto ? $users->first()->approvedPrimaryPhoto->url : asset('images/og-image.jpg');
 @endphp
 
 @section('full_title', $pageTitle)
@@ -25,37 +25,32 @@
 @section('og_image', $ogImage)
 @section('og_type', 'website')
 
+@php
+    $schema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [[
+            '@type' => 'CollectionPage',
+            'name' => $pageTitle,
+            'description' => $metaDescription,
+            'url' => $canonicalUrl,
+            'inLanguage' => 'es',
+            'mainEntity' => [
+                '@type' => 'ItemList',
+                'name' => "Sugar Babies en {$city->name}",
+                'numberOfItems' => $users->total(),
+                'itemListElement' => $users->values()->map(fn ($profile, $index) => [
+                    '@type' => 'ListItem',
+                    'position' => (($users->currentPage() - 1) * $users->perPage()) + $index + 1,
+                    'url' => route('profile.public', $profile),
+                    'name' => "{$profile->name}, {$profile->age} años – {$city->name}",
+                ])->all(),
+            ],
+        ]],
+    ];
+@endphp
+
 @push('schema_markup')
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@graph": [
-        {
-            "@@type": "CollectionPage",
-            "name": "{{ $pageTitle }}",
-            "description": "{{ $metaDescription }}",
-            "url": "{{ route('archive.city', [$country->slug, $city->slug]) }}",
-            "inLanguage": "es",
-            "numberOfItems": {{ $users->total() }},
-            "mainEntity": {
-                "@@type": "ItemList",
-                "name": "Sugar Babies en {{ $city->name }}",
-                "numberOfItems": {{ $users->total() }},
-                "itemListElement": [
-                    @foreach ($users as $index => $profile)
-                    {
-                        "@@type": "ListItem",
-                        "position": {{ (($users->currentPage() - 1) * $users->perPage()) + $loop->index + 1 }},
-                        "url": "{{ url('/profile/' . $profile->id) }}",
-                        "name": "{{ $profile->name }}, {{ $profile->age }} años – {{ $city->name }}"
-                    }{{ !$loop->last ? ',' : '' }}
-                    @endforeach
-                ]
-            }
-        }
-    ]
-}
-</script>
+<script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_PRETTY_PRINT) !!}</script>
 @endpush
 
 @section('content')
@@ -68,11 +63,11 @@
                 <div class="absolute -top-24 -right-24 w-64 h-64 bg-pink-500/20 rounded-full blur-3xl"></div>
                 <div class="absolute top-1/2 -left-12 w-48 h-48 bg-fuchsia-500/10 rounded-full blur-2xl"></div>
 
-                <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center md:items-start gap-8 relative z-10">
+                <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center lg:items-start gap-8 relative z-10">
                     {{-- Bandera con icono de ciudad --}}
                     <div class="relative">
                         <div
-                            class="w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-white/30 shadow-2xl ring-8 ring-white/10 animate-float flex items-center justify-center"
+                            class="w-32 h-32 xl:w-40 xl:h-40 rounded-full overflow-hidden border-4 border-white/30 shadow-2xl ring-8 ring-white/10 animate-float flex items-center justify-center"
                             style="background: rgba(var(--primary-rgb, 219, 39, 119), 0.3);">
                             <img src="https://flagcdn.com/w160/{{ strtolower($country->iso_code) }}.png"
                                 alt="{{ $country->name }}" width="160" height="107" decoding="async"
@@ -84,17 +79,17 @@
                         </div>
                     </div>
 
-                    <div class="text-center md:text-left">
-                        <x-breadcrumbs class="mb-3 flex justify-center md:justify-start" :items="[['BigDad', url('/')], ['Sugar Babies', route('archive.countries')], [$country->name, route('archive.country', $country->slug)], [$city->name, null]]" />
+                    <div class="text-center lg:text-left">
+                        <x-breadcrumbs class="mb-3 flex justify-center lg:justify-start" :items="[['BigDad', url('/')], ['Sugar Babies', route('archive.countries')], [$country->name, route('archive.country', $country->slug)], [$city->name, null]]" />
                         <h1
-                            class="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter drop-shadow-2xl leading-tight">
+                            class="text-4xl xl:text-6xl font-black text-white uppercase tracking-tighter drop-shadow-2xl leading-tight">
                             Sugar Babies <br>
                             <span
                                 class="text-pink-400 drop-shadow-[0_0_15px_rgba(244,114,182,0.4)]">{{ $city->name }}</span>
                         </h1>
                         <p class="text-white/60 text-sm font-bold mt-2 uppercase tracking-widest">{{ $country->name }}</p>
                         <p
-                            class="text-white/80 text-lg font-black mt-4 uppercase tracking-[0.2em] flex items-center justify-center md:justify-start gap-3">
+                            class="text-white/80 text-lg font-black mt-4 uppercase tracking-[0.2em] flex items-center justify-center lg:justify-start gap-3">
                             <span class="w-8 h-[2px] bg-pink-500"></span>
                             {{ $users->total() }} Perfiles Públicos
                             <span class="w-8 h-[2px] bg-pink-500"></span>
@@ -106,15 +101,17 @@
             {{-- Grid de Cards --}}
             @if ($users->count() > 0)
                 <div
-                    class="p-6 md:p-10 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+                    class="p-6 md:p-10 max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6 xl:gap-10">
                     @foreach ($users as $profile)
                         <div
                             class="glass-card rounded-[2.5rem] overflow-hidden group hover:scale-[1.02] transition-all duration-500 relative flex flex-col border border-white/10 shadow-2xl">
 
                             {{-- Foto Principal --}}
                             <div class="relative aspect-[3/4] overflow-hidden">
-                                @if ($profile->primaryPhoto)
-                                    <img src="{{ $profile->primaryPhoto->url }}" alt="{{ $profile->name }}"
+                                <a href="{{ route('profile.public', $profile) }}" class="absolute inset-0 z-10"
+                                    aria-label="Vista previa del perfil de {{ $profile->name }}"></a>
+                                @if ($profile->approvedPrimaryPhoto)
+                                    <img src="{{ $profile->approvedPrimaryPhoto->url }}" alt="{{ $profile->name }}"
                                         width="480" height="640" decoding="async"
                                         loading="{{ $loop->index < 4 ? 'eager' : 'lazy' }}"
                                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
@@ -177,14 +174,7 @@
                                 </div>
                             </div>
 
-                            {{-- Botón CTA --}}
-                            <div class="p-6 bg-black/10 backdrop-blur-xl border-t border-white/5">
-                                <a href="{{ url('/profile/' . $profile->id) }}"
-                                    class="block w-full py-4 text-white font-black rounded-2xl text-xs uppercase tracking-widest transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg border border-white/20 text-center"
-                                    style="background: var(--theme-gradient);">
-                                    Ver Perfil Completo
-                                </a>
-                            </div>
+                            @include('archive._card-cta')
                         </div>
                     @endforeach
                 </div>

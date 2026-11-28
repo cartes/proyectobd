@@ -23,11 +23,12 @@ class CountryArchiveController extends Controller
             $users = User::where('user_type', 'sugar_baby')
                 ->where('country_id', $country->id)
                 ->where('is_active', true)
+                ->where('show_on_public_pages', true)
                 ->where(function ($query) {
                     $query->whereDoesntHave('profileDetail')
                         ->orWhereHas('profileDetail', fn ($q) => $q->where('is_private', false));
                 })
-                ->with(['profileDetail', 'primaryPhoto', 'country'])
+                ->with(['profileDetail', 'approvedPrimaryPhoto', 'country'])
                 ->latest()
                 ->paginate(12);
 
@@ -35,6 +36,7 @@ class CountryArchiveController extends Controller
                 ->active()
                 ->whereHas('users', fn ($q) => $q->where('user_type', 'sugar_baby')
                     ->where('is_active', true)
+                    ->where('show_on_public_pages', true)
                     ->where(function ($query) {
                         $query->whereDoesntHave('profileDetail')
                             ->orWhereHas('profileDetail', fn ($q2) => $q2->where('is_private', false));

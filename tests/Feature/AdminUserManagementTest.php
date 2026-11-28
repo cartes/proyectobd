@@ -30,6 +30,7 @@ class AdminUserManagementTest extends TestCase
         $country = Country::where('iso_code', 'AR')->first() ?? Country::first();
 
         $response = $this->post('/register', [
+            'accept_terms' => '1',
             'name' => 'Sugar Baby Test',
             'email' => 'sb@example.com',
             'password' => 'password123',
@@ -51,6 +52,7 @@ class AdminUserManagementTest extends TestCase
         $file = UploadedFile::fake()->image('sb-avatar.jpg', 600, 600);
 
         $response = $this->post('/register', [
+            'accept_terms' => '1',
             'name' => 'Sugar Baby With Photo',
             'email' => 'sb_photo@example.com',
             'password' => 'password123',
@@ -80,6 +82,7 @@ class AdminUserManagementTest extends TestCase
         $country = Country::where('iso_code', 'AR')->first() ?? Country::first();
 
         $response = $this->post('/register', [
+            'accept_terms' => '1',
             'name' => 'Sugar Daddy No Photo',
             'email' => 'sd@example.com',
             'password' => 'password123',

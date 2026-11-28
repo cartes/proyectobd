@@ -31,6 +31,7 @@ class RegistrationTest extends TestCase
         $country = \App\Models\Country::where('iso_code', 'AR')->first();
 
         $response = $this->post('/register', [
+            'accept_terms' => '1',
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',

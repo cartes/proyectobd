@@ -66,6 +66,7 @@ class UpdateProfileRequest extends FormRequest
         // Reglas específicas para Sugar Baby
         if ($user->user_type === 'sugar_baby') {
             $rules = array_merge($rules, [
+                'show_on_public_pages' => 'sometimes|boolean',
                 'appearance_details' => 'nullable|string|max:500',
                 'personal_style' => ['nullable', Rule::in(array_keys(ProfileDetail::personalStyles()))],
                 'fitness_level' => ['nullable', Rule::in(array_keys(ProfileDetail::fitnessLevels()))],

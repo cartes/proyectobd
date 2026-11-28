@@ -449,6 +449,8 @@
         </div>
 
 
+        @include('profile.partials.public-visibility')
+
         {{-- Botones --}}
         <div class="flex items-center justify-between gap-4 sticky bottom-4">
             <a href="{{ route('profile.show') }}"
@@ -470,6 +472,7 @@
 
     {{-- Seguridad (formulario separado) --}}
     @include('profile.partials.premium-password-form')
+    @include('profile.partials.delete-account')
 
     @push('scripts')
         <script>

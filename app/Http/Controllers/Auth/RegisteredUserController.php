@@ -68,7 +68,10 @@ class RegisteredUserController extends Controller
                 'mimes:'.implode(',', ProfilePhoto::ALLOWED_TYPES),
                 'max:'.ProfilePhoto::MAX_FILE_SIZE,
             ],
+            'accept_terms' => ['accepted'],
+            'show_on_public_pages' => ['nullable', 'boolean'],
         ], [
+            'accept_terms.accepted' => 'Debes aceptar los Términos y la Política de Privacidad para registrarte.',
             'photo.required' => 'Es obligatorio subir al menos una foto de perfil para registrarte como Sugar Baby.',
             'photo.image' => 'El archivo seleccionado debe ser una imagen válida.',
             'photo.mimes' => 'La foto debe ser en formato: '.implode(', ', ProfilePhoto::ALLOWED_TYPES).'.',
@@ -87,6 +90,13 @@ class RegisteredUserController extends Controller
                 'gender' => $request->gender,
                 'birth_date' => $request->birth_date,
             ]);
+
+            // Registro del consentimiento. La visibilidad pública es opt-in.
+            $user->forceFill([
+                'terms_accepted_at' => now(),
+                'terms_version' => config('legal.version'),
+                'show_on_public_pages' => $user->user_type === 'sugar_baby' && $request->boolean('show_on_public_pages'),
+            ])->save();
 
             if ($request->hasFile('photo')) {
                 $paths = $imageService->optimizeAndStore($request->file('photo'), $user->getStoragePath());
