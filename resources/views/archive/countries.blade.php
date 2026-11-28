@@ -30,51 +30,100 @@
 @endpush
 
 @section('content')
-    <div class="min-h-screen" style="background: var(--theme-gradient-deep);">
-        <div class="relative z-0">
-            <div class="px-6 py-12 backdrop-blur-xl border-b border-white/10 shadow-2xl relative overflow-hidden"
-                style="background: rgba(var(--primary-rgb, 219, 39, 119), 0.2);">
-                <div class="absolute -top-24 -right-24 w-64 h-64 bg-pink-500/20 rounded-full blur-3xl"></div>
-                <div class="max-w-7xl mx-auto relative z-10 text-center md:text-left">
-                    <x-breadcrumbs class="mb-3 flex justify-center md:justify-start" :items="[['BigDad', url('/')], ['Sugar Babies por país', null]]" />
-                    <h1 class="text-4xl md:text-6xl font-black text-white uppercase tracking-tighter drop-shadow-2xl leading-tight">
-                        Sugar Dating en <span class="text-pink-400 drop-shadow-[0_0_15px_rgba(244,114,182,0.4)]">Latinoamérica</span>
-                    </h1>
-                    <p class="text-white/80 text-lg mt-4 max-w-3xl">
-                        Elige tu país o ciudad y conoce Sugar Babies y Sugar Daddies con perfiles moderados,
-                        chat solo con match mutuo y total discreción.
-                    </p>
+    <div class="country-directory">
+        <header class="directory-hero">
+            <div class="directory-container">
+                <x-breadcrumbs :items="[['BigDad', url('/')], ['Sugar Babies por país', null]]" />
+                <div class="directory-hero-layout">
+                    <div>
+                        <p class="directory-eyebrow">Conexiones con intención</p>
+                        <h1>Sugar Babies en <span>Latinoamérica.</span></h1>
+                        <p class="directory-intro">Una buena conexión puede estar más cerca de lo que imaginas. Elige tu país y descubre perfiles públicos en tu ciudad.</p>
+                        <a class="directory-primary" href="#explorar-paises">Explorar países <span aria-hidden="true">↓</span></a>
+                    </div>
+                    <aside class="directory-note" aria-label="Cómo funciona BigDad">
+                        <span class="directory-note-number" aria-hidden="true">01 / 03</span>
+                        <h2>Empieza por un lugar.<br>Encuentra una conexión.</h2>
+                        <ol>
+                            <li><span aria-hidden="true">01</span> Elige tu país o ciudad</li>
+                            <li><span aria-hidden="true">02</span> Descubre perfiles públicos</li>
+                            <li><span aria-hidden="true">03</span> Conversa cuando haya match mutuo</li>
+                        </ol>
+                    </aside>
+                </div>
+                <div class="directory-principles" aria-label="Nuestra comunidad">
+                    <span>Solo mayores de 18 años</span>
+                    <span>Fotos y textos sujetos a moderación</span>
+                    <span>Chat con match mutuo</span>
                 </div>
             </div>
+        </header>
 
-            <div class="max-w-7xl mx-auto p-6 md:p-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                @foreach ($countries as $country)
-                    <section class="glass-card rounded-3xl p-6 border border-white/10 shadow-2xl">
-                        <h2 class="flex items-center gap-3 text-white text-2xl font-black mb-4">
-                            @if ($country->iso_code)
-                                <img src="https://flagcdn.com/w40/{{ strtolower($country->iso_code) }}.png"
-                                    alt="Bandera de {{ $country->name }}" width="32" height="21"
-                                    loading="lazy" decoding="async" class="w-8 h-auto rounded-sm">
-                            @endif
-                            <a href="{{ route('archive.country', $country->slug) }}" class="hover:text-pink-300 transition-colors">
-                                Sugar Babies en {{ $country->name }}
-                            </a>
-                        </h2>
-                        @if ($country->hub_cities->isNotEmpty())
-                            <ul class="flex flex-wrap gap-2">
-                                @foreach ($country->hub_cities->take(8) as $city)
-                                    <li>
-                                        <a href="{{ route('archive.city', [$country->slug, $city->slug]) }}"
-                                            class="inline-block px-3 py-1 rounded-full border border-white/20 bg-white/5 text-white/80 text-sm font-semibold hover:bg-white/10 hover:text-white transition-colors">
-                                            {{ $city->name }}
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </section>
-                @endforeach
+        <section id="explorar-paises" class="directory-container directory-explore" aria-labelledby="countries-heading"
+            x-data="{
+                query: '',
+                names: {{ Illuminate\Support\Js::from($countries->pluck('name')->values()) }},
+                normalize(value) { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); },
+                matches(name) { return this.normalize(name).includes(this.normalize(this.query)); },
+                get count() { return this.names.filter(name => this.matches(name)).length; }
+            }">
+            <div class="directory-toolbar">
+                <div>
+                    <p class="directory-eyebrow">Tu próximo encuentro comienza aquí</p>
+                    <h2 id="countries-heading">¿Dónde quieres conocer a alguien?</h2>
+                    <p class="directory-description">Explora por país o ve directamente a una ciudad.</p>
+                </div>
+                <div class="directory-search" x-cloak>
+                    <label for="country-search">Buscar un país</label>
+                    <div>
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+                        <input id="country-search" type="search" x-model="query" placeholder="Por ejemplo, Chile" autocomplete="off" aria-controls="country-results">
+                    </div>
+                </div>
             </div>
-        </div>
+            <p class="directory-result-count" role="status" aria-live="polite" x-cloak x-text="count + (count === 1 ? ' país para explorar' : ' países para explorar')"></p>
+            <div id="country-results" class="directory-grid">
+                @forelse ($countries as $country)
+                    <article class="directory-card" data-search="{{ $country->name }}" x-show="matches($el.dataset.search)">
+                        <div class="directory-card-heading">
+                            @if ($country->iso_code)
+                                <img src="https://flagcdn.com/w80/{{ strtolower($country->iso_code) }}.png"
+                                    alt="" width="40" height="28" loading="lazy" decoding="async">
+                            @endif
+                            <span class="directory-card-label">Explora {{ $country->name }}</span>
+                        </div>
+                        <h3><a href="{{ route('archive.country', $country->slug) }}">Sugar Babies en <strong>{{ $country->name }}</strong></a></h3>
+                        <div class="directory-cities">
+                            @if ($country->hub_cities->isNotEmpty())
+                                <p>Explora por ciudad</p>
+                                <ul>
+                                    @foreach ($country->hub_cities->take(8) as $city)
+                                        <li><a href="{{ route('archive.city', [$country->slug, $city->slug]) }}">{{ $city->name }}</a></li>
+                                    @endforeach
+                                </ul>
+                            @else
+                                <p>Descubre la comunidad de BigDad en {{ $country->name }}.</p>
+                            @endif
+                        </div>
+                        <a class="directory-country-link" href="{{ route('archive.country', $country->slug) }}" aria-label="Explorar Sugar Babies en {{ $country->name }}">Explorar país <span aria-hidden="true">↗</span></a>
+                    </article>
+                @empty
+                    <p class="directory-empty">Pronto podrás explorar nuevos destinos. Vuelve a visitarnos para conocer las novedades.</p>
+                @endforelse
+            </div>
+            @if ($countries->isNotEmpty())
+                <div class="directory-empty" x-cloak x-show="count === 0">
+                    <h3>No encontramos ese país</h3>
+                    <p>Prueba con otro nombre o explora todos los destinos disponibles.</p>
+                    <button type="button" @click="query = ''; document.getElementById('country-search').focus()">Ver todos los países</button>
+                </div>
+            @endif
+            @guest
+                <aside class="directory-join">
+                    <div><p class="directory-eyebrow">Da el siguiente paso</p><h2>El lugar es solo el comienzo.</h2><p>Crea tu cuenta para descubrir perfiles y encontrar conexiones con intereses en común.</p></div>
+                    <a class="directory-primary" href="{{ route('register', ['role' => 'sugar_daddy']) }}" rel="nofollow">Crear mi cuenta <span aria-hidden="true">↗</span></a>
+                </aside>
+            @endguest
+        </section>
     </div>
 @endsection
