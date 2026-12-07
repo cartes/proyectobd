@@ -223,11 +223,12 @@ class ModerationController extends Controller
                 $q->orderBy('order', 'asc');
             },
             'profileDetail',
+            'country',
         ]);
 
         $reports = $user->reports()->with('reporter')->latest()->paginate(5);
         $actions = $user->actions()->latest()->paginate(5);
-        $countries = \App\Models\Country::active()->orderBy('name')->get();
+        $countries = \App\Models\Country::orderBy('name')->get();
 
         return view('admin.moderation.user-detail', compact('user', 'reports', 'actions', 'countries'));
     }

@@ -2,6 +2,29 @@
 
 @section('title', 'Detalle de Usuario')
 
+@push('styles')
+    <style>
+        dialog.admin-lightbox:modal {
+            overscroll-behavior: contain;
+            max-width: 100vw;
+            max-height: 100dvh;
+            width: 100vw;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+
+        dialog.admin-lightbox::backdrop {
+            background: rgba(4, 7, 15, 0.92);
+            backdrop-filter: blur(8px);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+    </style>
+@endpush
+
 @section('content')
     <div class="space-y-8" x-data="userDetailAdminManager()">
         <!-- Back Link & Quick Actions -->
@@ -84,8 +107,17 @@
                                 @endif
                                 <span
                                     class="px-3 py-1 bg-white/5 border border-white/10 text-gray-400 rounded-xl text-xs font-medium">
-                                    {{ $user->age }} años • {{ $user->city }}
+                                    {{ $user->age }} años
+                                    @if ($user->city || $user->country)
+                                        • {{ collect([$user->city, $user->country?->name])->filter()->implode(', ') }}
+                                    @endif
                                 </span>
+                                @if ($user->isSugarBaby())
+                                    <span
+                                        class="px-3 py-1 rounded-xl text-xs font-bold border {{ $user->show_on_public_pages ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-gray-500/10 text-gray-400 border-white/10' }}">
+                                        {{ $user->show_on_public_pages ? '🌐 Visible en Archive' : '🙈 Oculto en Archive' }}
+                                    </span>
+                                @endif
                             </div>
 
                             <!-- Mini Stats -->
@@ -148,58 +180,8 @@
                 </div>
 
                 <!-- Photos Gallery -->
-                <div class="bg-[#0c111d] border border-white/5 rounded-3xl overflow-hidden" x-data="{
-                    viewType: 'grid',
-                    isProcessing: null,
-                    photoStatuses: {
-                        @foreach ($user->photos as $p)
-                                                                                    {{ $p->id }}: '{{ $p->moderation_status }}', @endforeach
-                    },
-                    async moderatePhoto(photoId, action) {
-                        if (this.isProcessing) return;
-                
-                        let reason = '';
-                        if (action === 'reject') {
-                            reason = prompt('Indica el motivo del rechazo:');
-                            if (reason === null) return;
-                            if (reason.trim() === '') {
-                                alert('El motivo de rechazo es obligatorio para poder rechazar la imagen.');
-                                return;
-                            }
-                        }
-                
-                        this.isProcessing = photoId;
-                
-                        try {
-                            const response = await fetch(`{{ url('/admin/moderation/photos') }}/${photoId}/${action}`, {
-                                method: 'POST',
-                                headers: {
-                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                    'Content-Type': 'application/json',
-                                    'Accept': 'application/json'
-                                },
-                                body: JSON.stringify({ reason: reason })
-                            });
-                
-                            const data = await response.json();
-                
-                            if (!response.ok) {
-                                throw new Error(data.message || 'Error al procesar la solicitud');
-                            }
-                
-                            if (data.success) {
-                                this.photoStatuses[photoId] = data.status;
-                
-                                // La UI se actualizará automáticamente vía Alpine
-                            }
-                        } catch (e) {
-                            console.error('Error in moderation:', e);
-                            alert('Ocurrió un problema: ' + e.message);
-                        } finally {
-                            this.isProcessing = null;
-                        }
-                    }
-                }">
+                <div class="bg-[#0c111d] border border-white/5 rounded-3xl overflow-hidden" x-data="adminPhotoGallery()"
+                    @keydown.window="handleKeydown($event)">
                     <div class="px-8 py-6 border-b border-white/5 flex items-center justify-between">
                         <div>
                             <h4 class="font-outfit font-bold text-lg">Galería de Fotos</h4>
@@ -234,13 +216,23 @@
                         {{-- GRID VIEW --}}
                         <div x-show="viewType === 'grid'" class="grid grid-cols-2 md:grid-cols-3 gap-6" x-transition>
                             @forelse($user->photos as $photo)
-                                <div
-                                    class="relative group aspect-[3/4] rounded-2xl overflow-hidden bg-white/5 border border-white/5 shadow-2xl transition-all hover:border-pink-500/30">
+                                <div @click="openLightbox({{ $loop->index }})"
+                                    class="relative group aspect-[3/4] rounded-2xl overflow-hidden bg-white/5 border border-white/5 shadow-2xl transition-all hover:border-pink-500/30 cursor-zoom-in">
                                     <img src="{{ $photo->url }}" alt="Foto de {{ $user->name }}"
                                         class="w-full h-full object-cover transition-all duration-500 group-hover:scale-110"
                                         :class="isProcessing === {{ $photo->id }} ? 'opacity-50 blur-sm' : (photoStatuses[
                                                 {{ $photo->id }}] === 'rejected' ?
                                             'blur-xl brightness-50 grayscale' : '')">
+
+                                    {{-- Zoom hint icon --}}
+                                    <button type="button" @click.stop="openLightbox({{ $loop->index }})"
+                                        class="absolute top-2 right-2 z-20 p-2 rounded-xl bg-black/50 text-white/80 hover:text-white hover:bg-black/75 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm border border-white/10"
+                                        aria-label="Ampliar foto">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zm0-11v6m-3-3h6" />
+                                        </svg>
+                                    </button>
 
                                     {{-- Warning Overlay for Rejected --}}
                                     <div x-show="photoStatuses[{{ $photo->id }}] === 'rejected'"
@@ -302,14 +294,14 @@
                                     <div class="absolute inset-0 bg-gradient-to-t from-[#0c111d] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3 gap-2"
                                         x-show="!isProcessing">
                                         <div class="flex gap-2">
-                                            <button @click="moderatePhoto({{ $photo->id }}, 'approve')"
+                                            <button type="button" @click.stop="moderatePhoto({{ $photo->id }}, 'approve')"
                                                 class="flex-1 py-2 rounded-xl text-[10px] font-black uppercase transition-all shadow-lg ring-1 ring-emerald-400/20"
                                                 :class="photoStatuses[{{ $photo->id }}] === 'approved' ?
                                                     'bg-emerald-600 ring-2 ring-white/20' :
                                                     'bg-emerald-500 hover:bg-emerald-600'">
                                                 Aprobar
                                             </button>
-                                            <button @click="moderatePhoto({{ $photo->id }}, 'reject')"
+                                            <button type="button" @click.stop="moderatePhoto({{ $photo->id }}, 'reject')"
                                                 class="flex-1 py-2 rounded-xl text-[10px] font-black uppercase transition-all shadow-lg ring-1 ring-rose-400/20"
                                                 :class="photoStatuses[{{ $photo->id }}] === 'rejected' ?
                                                     'bg-rose-600 ring-2 ring-white/20' : 'bg-rose-500 hover:bg-rose-600'">
@@ -330,9 +322,10 @@
                             @forelse($user->photos as $photo)
                                 <div
                                     class="flex items-center gap-6 p-4 bg-white/2 border border-white/5 rounded-2xl hover:bg-white/5 transition-all">
-                                    <div
-                                        class="w-20 h-20 rounded-xl overflow-hidden shadow-lg border border-white/10 relative">
-                                        <img src="{{ $photo->url }}" class="w-full h-full object-cover"
+                                    <button type="button" @click="openLightbox({{ $loop->index }})"
+                                        class="w-20 h-20 rounded-xl overflow-hidden shadow-lg border border-white/10 relative cursor-zoom-in group/thumb shrink-0 focus:outline-none focus:ring-2 focus:ring-pink-500"
+                                        aria-label="Ampliar foto">
+                                        <img src="{{ $photo->url }}" alt="Foto de {{ $user->name }}" class="w-full h-full object-cover"
                                             :class="photoStatuses[{{ $photo->id }}] === 'rejected' ?
                                                 'blur-sm grayscale brightness-50' : ''">
 
@@ -350,7 +343,7 @@
                                                 class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin">
                                             </div>
                                         </div>
-                                    </div>
+                                    </button>
 
                                     <div class="flex-1">
                                         <div class="flex items-center gap-3 mb-1">
@@ -413,6 +406,164 @@
                             @endforelse
                         </div>
                     </div>
+
+                    {{-- Lightbox Modal (Carrusel + Zoom) --}}
+                    <dialog x-ref="lightboxDialog" closedby="any" aria-label="Galería de fotos del usuario"
+                        class="admin-lightbox text-white">
+                        <div class="w-full h-full flex flex-col justify-between p-4 md:p-6 select-none"
+                            @click.self="closeLightbox()">
+
+                            {{-- Top Bar: Counter, Status, Zoom Controls, Quick Moderation, Close --}}
+                            <div x-ref="lightboxTopBar"
+                                class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#0c111d]/90 border border-white/10 backdrop-blur-md shadow-2xl z-20"
+                                @click.stop>
+                                <div class="flex items-center gap-3">
+                                    <span class="px-3 py-1 rounded-full bg-white/10 text-xs font-black tracking-wider">
+                                        <span x-text="currentIndex + 1"></span> / <span x-text="photos.length"></span>
+                                    </span>
+
+                                    <template x-if="currentPhoto">
+                                        <div class="flex items-center gap-2">
+                                            <span x-text="photoStatuses[currentPhoto.id]"
+                                                class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest"
+                                                :class="{
+                                                    'bg-emerald-500/20 text-emerald-400': photoStatuses[currentPhoto.id] === 'approved',
+                                                    'bg-amber-500/20 text-amber-400': photoStatuses[currentPhoto.id] === 'pending',
+                                                    'bg-rose-500/20 text-rose-400': photoStatuses[currentPhoto.id] === 'rejected'
+                                                }">
+                                            </span>
+                                            <span x-show="currentPhoto.is_primary"
+                                                class="px-2 py-1 bg-amber-500 text-white text-[10px] font-black uppercase rounded-lg">
+                                                ★ Estrella
+                                            </span>
+                                            <span x-show="currentPhoto.potential_nudity"
+                                                class="px-2 py-1 bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[10px] font-black uppercase rounded-lg">
+                                                IA: Sospechosa
+                                            </span>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    {{-- Zoom Controls --}}
+                                    <div class="flex items-center gap-1 bg-white/5 border border-white/10 rounded-xl p-1">
+                                        <button type="button" @click="zoomOut()" :disabled="zoom <= 1"
+                                            class="p-1.5 rounded-lg hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                                            aria-label="Alejar imagen" title="Alejar (-)">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
+                                            </svg>
+                                        </button>
+                                        <button type="button" @click="resetZoom()"
+                                            class="px-2 py-1 text-xs font-bold tabular-nums hover:bg-white/10 rounded-lg transition-colors"
+                                            title="Restablecer zoom (0)">
+                                            <span x-text="Math.round(zoom * 100) + '%'"></span>
+                                        </button>
+                                        <button type="button" @click="zoomIn()" :disabled="zoom >= 4"
+                                            class="p-1.5 rounded-lg hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                                            aria-label="Acercar imagen" title="Acercar (+)">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                            </svg>
+                                        </button>
+                                    </div>
+
+                                    {{-- Quick Moderation inside Lightbox --}}
+                                    <template x-if="currentPhoto">
+                                        <div class="hidden sm:flex items-center gap-1.5">
+                                            <button type="button"
+                                                @click="moderatePhoto(currentPhoto.id, 'approve')"
+                                                :disabled="isProcessing === currentPhoto.id"
+                                                class="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase transition-all border"
+                                                :class="photoStatuses[currentPhoto.id] === 'approved'
+                                                    ? 'bg-emerald-600 text-white border-emerald-400/40'
+                                                    : 'bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500 hover:text-white border-emerald-500/30'">
+                                                Aprobar
+                                            </button>
+                                            <button type="button"
+                                                @click="moderatePhoto(currentPhoto.id, 'reject')"
+                                                :disabled="isProcessing === currentPhoto.id"
+                                                class="px-3 py-1.5 rounded-xl text-[10px] font-black uppercase transition-all border"
+                                                :class="photoStatuses[currentPhoto.id] === 'rejected'
+                                                    ? 'bg-rose-600 text-white border-rose-400/40'
+                                                    : 'bg-rose-500/15 text-rose-400 hover:bg-rose-500 hover:text-white border-rose-500/30'">
+                                                Rechazar
+                                            </button>
+                                        </div>
+                                    </template>
+
+                                    {{-- Close Button --}}
+                                    <button type="button" @click="closeLightbox()"
+                                        class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                                        aria-label="Cerrar galería" title="Cerrar (Esc)">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {{-- Main Stage (Image + Prev/Next) --}}
+                            <div class="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden my-3"
+                                @click.self="closeLightbox()">
+
+                                {{-- Previous Button --}}
+                                <button type="button" x-show="photos.length > 1" @click.stop="prev()"
+                                    class="absolute left-2 md:left-4 z-20 p-3 rounded-full bg-[#0c111d]/80 hover:bg-pink-500 text-white border border-white/10 backdrop-blur-md transition-all shadow-xl"
+                                    aria-label="Imagen anterior">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+                                    </svg>
+                                </button>
+
+                                {{-- Zoomable Image Viewport --}}
+                                <div x-ref="lightboxStage"
+                                    class="w-full h-full flex items-center justify-center overflow-hidden"
+                                    @wheel.prevent="onWheel($event)"
+                                    @pointerdown="startPan($event)"
+                                    @pointermove="onPan($event)"
+                                    @pointerup="endPan($event)"
+                                    @pointercancel="endPan($event)">
+                                    <template x-if="currentPhoto">
+                                        <img :src="currentPhoto.url"
+                                            alt="Foto de {{ $user->name }}"
+                                            draggable="false"
+                                            @click.stop="handleImageClick()"
+                                            class="max-h-full max-w-full object-contain rounded-xl shadow-2xl select-none"
+                                            :class="[
+                                                zoom > 1 ? (isPanning ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in',
+                                                isPanning ? '' : 'transition-transform duration-150 ease-out'
+                                            ]"
+                                            :style="`transform: translate3d(${panX}px, ${panY}px, 0) scale(${zoom});`">
+                                    </template>
+                                </div>
+
+                                {{-- Next Button --}}
+                                <button type="button" x-show="photos.length > 1" @click.stop="next()"
+                                    class="absolute right-2 md:right-4 z-20 p-3 rounded-full bg-[#0c111d]/80 hover:bg-pink-500 text-white border border-white/10 backdrop-blur-md transition-all shadow-xl"
+                                    aria-label="Imagen siguiente">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            {{-- Bottom Thumbnail Strip --}}
+                            <div x-show="photos.length > 1" @click.stop
+                                class="flex items-center justify-center gap-2 overflow-x-auto py-2 px-4 rounded-2xl bg-[#0c111d]/85 border border-white/10 backdrop-blur-md max-w-full mx-auto z-20">
+                                <template x-for="(photo, index) in photos" :key="photo.id">
+                                    <button type="button" @click="goTo(index)"
+                                        class="w-12 h-12 rounded-xl overflow-hidden border-2 transition-all shrink-0 focus:outline-none"
+                                        :class="index === currentIndex
+                                            ? 'border-pink-500 scale-105 shadow-lg shadow-pink-500/30'
+                                            : 'border-white/10 opacity-55 hover:opacity-100'"
+                                        :aria-label="`Ver foto ${index + 1}`">
+                                        <img :src="photo.url" alt="" class="w-full h-full object-cover">
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </dialog>
                 </div>
             </div>
 
@@ -530,7 +681,7 @@
                                 @foreach ($countries as $country)
                                     <option value="{{ $country->id }}"
                                         {{ $user->country_id == $country->id ? 'selected' : '' }}>
-                                        {{ $country->name }}
+                                        {{ $country->name }}{{ $country->is_active ? '' : ' (Inactivo)' }}
                                     </option>
                                 @endforeach
                             </select>
@@ -899,6 +1050,206 @@
 
     @push('scripts')
         <script>
+            function adminPhotoGallery() {
+                return {
+                    viewType: 'grid',
+                    isProcessing: null,
+                    photos: {{ \Illuminate\Support\Js::from($user->photos->map(fn ($p) => ['id' => $p->id, 'url' => $p->url, 'is_primary' => (bool) $p->is_primary, 'potential_nudity' => (bool) $p->potential_nudity])->values()) }},
+                    photoStatuses: {
+                        @foreach ($user->photos as $p)
+                            {{ $p->id }}: '{{ $p->moderation_status }}',
+                        @endforeach
+                    },
+                    isOpen: false,
+                    currentIndex: 0,
+                    zoom: 1,
+                    panX: 0,
+                    panY: 0,
+                    isPanning: false,
+                    didDrag: false,
+                    dragStartX: 0,
+                    dragStartY: 0,
+                    panOriginX: 0,
+                    panOriginY: 0,
+                    get currentPhoto() {
+                        return this.photos[this.currentIndex] ?? null;
+                    },
+                    init() {
+                        const dialog = this.$refs.lightboxDialog;
+                        if (!dialog) return;
+
+                        dialog.addEventListener('close', () => {
+                            this.isOpen = false;
+                            this.resetZoom();
+                        });
+
+                        // Fallback light-dismiss for browsers without dialog closedby support
+                        if (!('closedBy' in HTMLDialogElement.prototype)) {
+                            const outside = (e) => {
+                                const r = dialog.getBoundingClientRect();
+                                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                            };
+                            let pressedOutside = false;
+                            dialog.addEventListener('pointerdown', (e) => {
+                                pressedOutside = outside(e);
+                            });
+                            dialog.addEventListener('pointerup', (e) => {
+                                if (pressedOutside && outside(e)) {
+                                    this.closeLightbox();
+                                }
+                            });
+                        }
+                    },
+                    openLightbox(index = 0) {
+                        if (!this.photos.length) return;
+                        this.currentIndex = Math.max(0, Math.min(index, this.photos.length - 1));
+                        this.resetZoom();
+                        this.isOpen = true;
+                        this.$refs.lightboxDialog?.showModal();
+                    },
+                    closeLightbox() {
+                        if (this.$refs.lightboxDialog?.open) {
+                            this.$refs.lightboxDialog.close();
+                        }
+                        this.isOpen = false;
+                        this.resetZoom();
+                    },
+                    goTo(index) {
+                        this.currentIndex = index;
+                        this.resetZoom();
+                    },
+                    next() {
+                        if (this.photos.length <= 1) return;
+                        this.currentIndex = (this.currentIndex + 1) % this.photos.length;
+                        this.resetZoom();
+                    },
+                    prev() {
+                        if (this.photos.length <= 1) return;
+                        this.currentIndex = (this.currentIndex - 1 + this.photos.length) % this.photos.length;
+                        this.resetZoom();
+                    },
+                    zoomIn(step = 0.5) {
+                        this.zoom = Math.min(4, +(this.zoom + step).toFixed(2));
+                    },
+                    zoomOut(step = 0.5) {
+                        this.zoom = Math.max(1, +(this.zoom - step).toFixed(2));
+                        if (this.zoom === 1) {
+                            this.panX = 0;
+                            this.panY = 0;
+                        }
+                    },
+                    resetZoom() {
+                        this.zoom = 1;
+                        this.panX = 0;
+                        this.panY = 0;
+                        this.isPanning = false;
+                        this.didDrag = false;
+                    },
+                    handleImageClick() {
+                        if (this.didDrag) {
+                            this.didDrag = false;
+                            return;
+                        }
+                        if (this.zoom > 1) {
+                            this.resetZoom();
+                        } else {
+                            this.zoom = 2;
+                        }
+                    },
+                    onWheel(event) {
+                        if (!this.isOpen) return;
+                        if (event.deltaY < 0) {
+                            this.zoomIn(0.25);
+                        } else if (event.deltaY > 0) {
+                            this.zoomOut(0.25);
+                        }
+                    },
+                    startPan(event) {
+                        if (this.zoom <= 1) return;
+                        this.isPanning = true;
+                        this.didDrag = false;
+                        this.dragStartX = event.clientX;
+                        this.dragStartY = event.clientY;
+                        this.panOriginX = this.panX;
+                        this.panOriginY = this.panY;
+                    },
+                    onPan(event) {
+                        if (!this.isPanning) return;
+                        const dx = event.clientX - this.dragStartX;
+                        const dy = event.clientY - this.dragStartY;
+                        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+                            this.didDrag = true;
+                        }
+                        this.panX = this.panOriginX + dx;
+                        this.panY = this.panOriginY + dy;
+                    },
+                    endPan() {
+                        this.isPanning = false;
+                    },
+                    handleKeydown(event) {
+                        if (!this.isOpen) return;
+                        if (event.key === 'ArrowRight') {
+                            event.preventDefault();
+                            this.next();
+                        } else if (event.key === 'ArrowLeft') {
+                            event.preventDefault();
+                            this.prev();
+                        } else if (event.key === '+' || event.key === '=') {
+                            event.preventDefault();
+                            this.zoomIn();
+                        } else if (event.key === '-') {
+                            event.preventDefault();
+                            this.zoomOut();
+                        } else if (event.key === '0') {
+                            event.preventDefault();
+                            this.resetZoom();
+                        }
+                    },
+                    async moderatePhoto(photoId, action) {
+                        if (this.isProcessing) return;
+
+                        let reason = '';
+                        if (action === 'reject') {
+                            reason = prompt('Indica el motivo del rechazo:');
+                            if (reason === null) return;
+                            if (reason.trim() === '') {
+                                alert('El motivo de rechazo es obligatorio para poder rechazar la imagen.');
+                                return;
+                            }
+                        }
+
+                        this.isProcessing = photoId;
+
+                        try {
+                            const response = await fetch(`{{ url('/admin/moderation/photos') }}/${photoId}/${action}`, {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({ reason: reason })
+                            });
+
+                            const data = await response.json();
+
+                            if (!response.ok) {
+                                throw new Error(data.message || 'Error al procesar la solicitud');
+                            }
+
+                            if (data.success) {
+                                this.photoStatuses[photoId] = data.status;
+                            }
+                        } catch (e) {
+                            console.error('Error in moderation:', e);
+                            alert('Ocurrió un problema: ' + e.message);
+                        } finally {
+                            this.isProcessing = null;
+                        }
+                    }
+                };
+            }
+
             function userDetailAdminManager() {
                 return {
                     showMessageModal: false,
